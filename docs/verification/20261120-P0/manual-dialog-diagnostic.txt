@@ -1,0 +1,6 @@
+	at java.awt.Dialog.show(java.desktop@25.0.2/Dialog.java:1051)
+	at javax.swing.JOptionPane.showOptionDialog(java.desktop@25.0.2/JOptionPane.java:881)
+	at javax.swing.JOptionPane.showConfirmDialog(java.desktop@25.0.2/JOptionPane.java:806)
+	at javax.swing.JOptionPane.showConfirmDialog(java.desktop@25.0.2/JOptionPane.java:768)
+	at javax.swing.JOptionPane.showConfirmDialog(java.desktop@25.0.2/JOptionPane.java:729)
+	at SnakeClient.lambda$main$0(SnakeClient.java:351)

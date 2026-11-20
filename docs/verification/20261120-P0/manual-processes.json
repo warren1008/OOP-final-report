@@ -1,0 +1,17 @@
+[
+  {
+    "Role": "Server",
+    "Id": 19668,
+    "Command": "java -Dfile.encoding=UTF-8 -cp build SnakeServer 12345"
+  },
+  {
+    "Role": "ClientA",
+    "Id": 28124,
+    "Command": "java -Dfile.encoding=UTF-8 -cp build SnakeClient P0-A 127.0.0.1 12345"
+  },
+  {
+    "Role": "ClientB",
+    "Id": 7288,
+    "Command": "java -Dfile.encoding=UTF-8 -cp build SnakeClient P0-B 127.0.0.1 12345"
+  }
+]

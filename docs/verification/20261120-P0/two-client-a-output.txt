@@ -1,0 +1,3 @@
+CONNECTED playerId=1 players=2 alive=2 finished=false stateSequence=5
+CAPTURE docs/verification/20261120-P0/two-client-a.png
+END connected=true notice=RESULT capturedTwoPlayers=true

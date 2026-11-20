@@ -1,0 +1,18 @@
+RECORDED 2026-11-20T10:44:43.4584724+08:00
+Tester: Codex AI using @oai/sky and real Swing component exports.
+First SnakeClient.main attempts: form awaited JOptionPane; repeated sky.list_windows did not return targetable connection dialogs. No form confirmation or direction key was performed.
+Recovery: LaunchP0Client public-constructor launcher; original SnakeClient.java unchanged. Separate real Server and two independent JVM Clients, loopback 127.0.0.1:12345, production 120 ms Tick and 10 second timeout.
+Initial manual Start-Process commands and PIDs: manual-processes.json and visible-processes.json.
+Two-client run evidence file timestamps (local Asia/Taipei):
+
+Name                         CreationTime            LastWriteTime
+----                         ------------            -------------
+two-client-server-output.txt 2026/11/20 上午10:41:19 2026/11/20 上午10:41:19
+two-client-a-output.txt      2026/11/20 上午10:41:19 2026/11/20 上午10:41:49
+two-client-b-output.txt      2026/11/20 上午10:41:19 2026/11/20 上午10:41:49
+
+
+At first qualifying snapshot: A id=1 sequence=5; B id=2 sequence=7; both players=2 alive=2 finished=false.
+Sky returned actual frames: P0-A window 1639882; P0-B window 5245010. At 10:41:33, foreground observation confirmed A result P0-B; B winner notice also observed. No direction control attempted.
+Clients automatically disposed after 30 seconds. Server explicitly stopped after recording.
+Non-goals: standard connection form interaction; keyboard turning; physical LAN; JDK 17 runtime; P1 or core T01-T18 acceptance.
