@@ -1,6 +1,30 @@
 # 多人連線貪吃蛇
 
-## 版本與維護方式
+## 目前開發版本：組員第三版（2026/11/29）
+
+已 pull 組員 11/22 上傳的第二／三版，本機 main 對應上游 `35ef28d`，並於檢視分支保留本機 P0 後整合 dev；沒有推送。使用者確認後續以第三版為基礎，沿用現有特殊食物／技能，12/6 凍結功能、12/7～12/10 驗收排練、12/11 報告。
+
+請先讀 [專案程式開發 v1.1](專案程式開發.md)、[遠端更新核對](docs/遠端更新核對_20261129.md) 及 [開發進度](docs/開發進度.md)。4／5 人、自由重生或共同回合、正式控制模型及評分規則仍待確認，不默認舊規格已被全數取代。
+
+第三版來源為 `貪吃蛇第三版 (特殊食物+技能)(進去大廳右上角有說明)` 內三份 Arena Java。第二版是歷史對照；二者同名 arena 類別，請分開編譯。根目錄原有 build.cmd／test.cmd／run-*.cmd 仍只處理舊 Snake 原型，**不代表已編譯或測試第三版**。
+
+本機已用 Oracle JDK 25.0.2／--release 17 分別編譯 V2、V3；第三版基本檢查 13 項通過，未涵蓋真實 GUI、特殊技能完整效果或雙機。第三版臨時啟動方式如下，P1 才統一正式腳本；JDK 路徑請按實際安裝位置調整：
+
+```powershell
+$snakeJdk = 'C:\Program Files\Java\jdk-25.0.2\bin'
+$snakeV3 = Get-ChildItem -Directory | Where-Object Name -like '貪吃蛇第三版*'
+$snakeSources = @(Get-ChildItem -LiteralPath $snakeV3.FullName -Filter '*.java' | Select-Object -ExpandProperty FullName)
+New-Item -ItemType Directory -Path build/upstream-v3 -Force | Out-Null
+& (Join-Path $snakeJdk 'javac.exe') -encoding UTF-8 --release 17 -d build/upstream-v3 $snakeSources
+if ($LASTEXITCODE -ne 0) { throw '第三版編譯失敗' }
+& (Join-Path $snakeJdk 'java.exe') -cp build/upstream-v3 arena.ArenaClient
+```
+
+由大廳選擇開房或加入；開第二個 Client 可再執行最後一行，預設 Port 5277。滑鼠／方向鍵控制，空白鍵消耗長度加速，Q／W／E 使用技能，大廳右上角「食物與技能」有現有規則。開房者離開會中斷其他玩家；請先依畫面確認再關閉。本次未替組員操作 GUI 驗收。
+
+下方為舊原型使用紀錄；歷史版請使用相應分支／標籤，不與 Arena 版 Client／Server 混連。
+
+## 11/05 原型的版本與維護方式（歷史）
 
 期末開發以 2026/11/05 多人連線操作原型為基準；原型分支與固定標籤保留。日期表示原型整理日期，尚未確認是否與期中當天展示版本完全相同。
 

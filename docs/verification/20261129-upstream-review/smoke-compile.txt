@@ -1,0 +1,2 @@
+COMMAND javac -encoding UTF-8 --release 17 -cp build/upstream-v3 -d build/upstream-v3 docs/verification/20261129-upstream-review/UpstreamV3Smoke.java
+EXIT 0
