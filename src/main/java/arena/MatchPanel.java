@@ -1,0 +1,235 @@
+package arena;
+
+import java.awt.*;
+import java.awt.geom.*;
+import java.net.*;
+import java.util.Comparator;
+import java.util.List;
+import java.util.function.DoubleConsumer;
+import javax.swing.*;
+import javax.swing.border.EmptyBorder;
+
+final class MatchPanel extends JPanel {
+    private final ArenaView view;
+    private final SkillBar skillBar = new SkillBar();
+    private final Scoreboard scores=new Scoreboard();
+    private final JLabel roomLabel=Theme.label("",13,true,Theme.MUTED);
+    private final JLabel resultTitle=new JLabel("",SwingConstants.CENTER);
+    private final JLabel resultText=Theme.label("",15,false,Theme.MUTED);
+    private final JPanel shade;
+    private final Theme.Button retry=new Theme.Button("再玩一次",true);
+    private final Theme.Button leaveOverlay=new Theme.Button("返回大廳",false);
+    private final Theme.Button roomInfo=new Theme.Button("房間資訊",false);
+    private boolean disconnected;
+
+    MatchPanel(DoubleConsumer steer, java.util.function.Consumer<Boolean> boost,
+               java.util.function.IntConsumer skill, Runnable restart, Runnable room, Runnable leave) {
+        super(new BorderLayout(0,11));
+        setBackground(Theme.CANVAS);
+        setBorder(new EmptyBorder(14,20,11,20));
+        view=new ArenaView(steer, boost, skill);
+        JPanel field=new JPanel() {
+            @Override public void doLayout() {
+                for(Component child:getComponents()) child.setBounds(0,0,getWidth(),getHeight());
+            }
+            @Override public boolean isOptimizedDrawingEnabled() { return false; }
+            @Override protected void paintChildren(Graphics original) {
+                Graphics2D g=(Graphics2D)original.create(); Theme.smooth(g);
+                Shape border=new RoundRectangle2D.Double(.5,.5,getWidth()-1,getHeight()-1,20,20);
+                g.clip(border); super.paintChildren(g); g.setClip(null);
+                g.setColor(Theme.LINE); g.draw(border); g.dispose();
+            }
+        };
+        field.setLayout(null); field.setOpaque(false);
+        shade=new JPanel(new GridBagLayout()) {
+            @Override protected void paintComponent(Graphics original) {
+                Graphics2D g=(Graphics2D)original.create();
+                g.setColor(new Color(23,53,40,100)); g.fillRect(0,0,getWidth(),getHeight()); g.dispose();
+            }
+        };
+        shade.setOpaque(false); shade.setVisible(false);
+        Theme.Card box=new Theme.Card(new GridBagLayout(),Theme.PAPER,Theme.LINE,23);
+        box.setBorder(new EmptyBorder(22,25,24,25));
+        GridBagConstraints row=new GridBagConstraints(); row.gridx=0; row.fill=GridBagConstraints.HORIZONTAL;
+        resultTitle.setForeground(Theme.INK);
+        row.gridy=0; box.add(resultTitle,row);
+        resultText.setHorizontalAlignment(SwingConstants.CENTER);
+        row.gridy++; row.insets=new Insets(5,0,18,0); box.add(resultText,row);
+        JPanel actions=Theme.clear(new FlowLayout(FlowLayout.CENTER,7,0));
+        actions.add(retry); actions.add(leaveOverlay);
+        row.gridy++; row.insets=new Insets(0,0,0,0); box.add(actions,row); shade.add(box);
+        field.add(shade); field.add(view);
+        JPanel stage=Theme.clear(new BorderLayout(14,0));
+        stage.add(field,BorderLayout.CENTER); stage.add(scores,BorderLayout.EAST);
+        add(stage,BorderLayout.CENTER);
+        JPanel toolbar=Theme.clear(new BorderLayout(8,0));
+        toolbar.add(skillBar,BorderLayout.WEST);
+        toolbar.add(roomLabel,BorderLayout.CENTER);
+        JPanel tools=Theme.clear(new FlowLayout(FlowLayout.RIGHT,6,0));
+        Theme.Button exit=new Theme.Button("離開房間",false);
+        tools.add(roomInfo); tools.add(exit); toolbar.add(tools,BorderLayout.EAST);
+        add(toolbar,BorderLayout.SOUTH);
+        retry.addActionListener(e->{ retry.setEnabled(false); restart.run(); });
+        roomInfo.addActionListener(e->{ room.run(); focusField(); });
+        exit.addActionListener(e->{ leave.run(); focusField(); });
+        leaveOverlay.addActionListener(e->leave.run());
+    }
+    void focusField() { if (view.isShowing() && !shade.isVisible()) view.requestFocusInWindow(); }
+    void open(boolean hosting,int port) {
+        reset();
+        roomLabel.setText((hosting ? "房主" : "已加入房間")+" · "+port);
+    }
+    void update(FrameState frame,int id) {
+        if(disconnected) return;
+        view.showFrame(frame,id); scores.update(frame,id);
+        FrameState.Snake me=frame.snakes().stream().filter(s->s.id()==id).findFirst().orElse(null);
+        if(me==null) return;
+        skillBar.update(me.alive() ? me.skills() : List.of(), me.alive() && me.boosting());
+        if(!me.alive() && !shade.isVisible()) {
+            resultTitle.setFont(Theme.latin(38,true)); resultTitle.setText("GAME OVER");
+            resultText.setText("最終長度　"+me.length()+" 節");
+            retry.setVisible(true); retry.setEnabled(true); shade.setVisible(true);
+            retry.requestFocusInWindow();
+        } else if(me.alive() && shade.isVisible()) {
+            shade.setVisible(false); view.requestFocusInWindow();
+        }
+    }
+    void lost(String reason) {
+        disconnected=true; view.reset(); skillBar.update(List.of(), false);
+        resultTitle.setFont(Theme.font(24,true)); resultTitle.setText("連線已中斷");
+        resultText.setText(reason); retry.setVisible(false); shade.setVisible(true); roomInfo.setEnabled(false);
+        roomLabel.setText("●  已離線"); leaveOverlay.requestFocusInWindow();
+    }
+    void reset() {
+        view.reset(); scores.update(null,-1); skillBar.update(List.of(), false); disconnected=false;
+        roomInfo.setEnabled(true); shade.setVisible(false);
+    }
+    private static final class SkillBar extends JPanel {
+        private List<FrameState.Kind> inventory = List.of();
+        private boolean boosting;
+
+        SkillBar() {
+            setOpaque(false);
+            setPreferredSize(new Dimension(363, 40));
+            setToolTipText("Q／W／E 使用對應技能。空白鍵加速，每秒消耗 1 節。");
+            getAccessibleContext().setAccessibleName("技能欄與加速狀態");
+        }
+        void update(List<FrameState.Kind> skills, boolean active) {
+            if (skills.equals(inventory) && active == boosting) return;
+            inventory = skills;
+            boosting = active;
+            getAccessibleContext().setAccessibleDescription(
+                    String.join("、", skills.stream().map(FoodGuide::name).toList()));
+            repaint();
+        }
+        @Override protected void paintComponent(Graphics original) {
+            super.paintComponent(original);
+            Graphics2D g = (Graphics2D) original.create();
+            Theme.smooth(g);
+            int y = (getHeight() - 32) / 2;
+            for (int i = 0; i < 3; i++) {
+                int x = i * 82;
+                boolean filled = i < inventory.size();
+                g.setColor(filled ? Theme.PAPER : Theme.SOFT);
+                g.fillRoundRect(x, y, 77, 32, 10, 10);
+                g.setColor(Theme.LINE);
+                g.drawRoundRect(x, y, 77, 32, 10, 10);
+                g.setColor(filled ? Theme.INK : Theme.MUTED);
+                g.setFont(Theme.latin(14, true));
+                g.drawString("QWE".substring(i, i + 1), x + 8, y + 21);
+                if (filled) {
+                    FrameState.Kind kind = inventory.get(i);
+                    ArenaView.paintFoodIcon(g, kind, x + 33, y + 16, 8);
+                    g.setColor(Theme.INK);
+                    g.setFont(Theme.font(12,true));
+                    g.drawString(FoodGuide.name(kind), x + 46, y + 21);
+                } else {
+                    g.setColor(Theme.MUTED);
+                    g.drawLine(x + 43, y + 16, x + 51, y + 16);
+                }
+            }
+            g.setColor(boosting ? Theme.INK : Theme.PAPER);
+            g.fillRoundRect(251, y, 108, 32, 10, 10);
+            g.setColor(boosting ? Theme.GOLD : Theme.LINE);
+            g.drawRoundRect(251, y, 108, 32, 10, 10);
+            g.setColor(boosting ? Theme.GOLD : Theme.MUTED);
+            g.setFont(Theme.font(12,true));
+            g.drawString(boosting ? "空白鍵  加速中" : "空白鍵  加速", 262, y + 21);
+            g.dispose();
+        }
+    }
+    private static final class Scoreboard extends JPanel {
+        private FrameState frame;
+        private int myId;
+        private List<FrameState.Snake> ranks=List.of();
+        Scoreboard() {
+            setPreferredSize(new Dimension(240,400)); setOpaque(false);
+            getAccessibleContext().setAccessibleName("即時長度排行榜與場地雷達");
+        }
+        void update(FrameState value,int id) {
+            frame=value; myId=id;
+            ranks=frame==null ? List.of() : frame.snakes().stream().filter(FrameState.Snake::alive)
+                    .sorted(Comparator.comparingInt(FrameState.Snake::length).reversed().thenComparingInt(FrameState.Snake::id)).toList();
+            repaint();
+        }
+        @Override protected void paintComponent(Graphics original) {
+            Graphics2D g=(Graphics2D)original.create(); Theme.smooth(g);
+            int w=getWidth(),h=getHeight();
+            g.setColor(Theme.PAPER); g.fillRoundRect(0,0,w-1,h-1,20,20);
+            g.setColor(Theme.LINE); g.drawRoundRect(0,0,w-1,h-1,20,20);
+            FrameState.Snake me=frame==null ? null : frame.snakes().stream().filter(s->s.id()==myId).findFirst().orElse(null);
+            boolean compact=h<445;
+            int scoreHeight=compact ? 63 : 90;
+            g.setColor(Theme.INK); g.fillRoundRect(10,10,w-20,scoreHeight,15,15);
+            Shape old=g.getClip(); g.clip(new RoundRectangle2D.Double(10,10,w-20,scoreHeight,15,15));
+            g.setColor(new Color(255,255,255,22));
+            for(int r:new int[]{22,37,52,67}) g.drawOval(w-35-r,75-r,2*r,2*r);
+            g.setClip(old);
+            g.setFont(Theme.font(13,true)); g.setColor(new Color(0xC8DECB)); g.drawString("我的長度",23,compact ? 29 : 35);
+            g.setColor(Color.WHITE); g.setFont(Theme.latin(compact ? 30 : 44,true));
+            String length=me==null ? "—" : Integer.toString(me.length());
+            g.drawString(length,22,scoreHeight-9); int scoreWidth=g.getFontMetrics().stringWidth(length);
+            g.setColor(Theme.GOLD); g.setFont(Theme.font(14,true)); g.drawString("節",30+scoreWidth,scoreHeight-10);
+            int titleY=scoreHeight+43;
+            g.setColor(Theme.INK); g.setFont(Theme.font(19,true)); g.drawString("長度排行榜",16,titleY);
+            String live=(frame==null ? 0 : frame.snakes().size())+" / 5";
+            g.setFont(Theme.latin(14,true)); g.setColor(Theme.MUTED); g.drawString(live,w-16-g.getFontMetrics().stringWidth(live),titleY-1);
+            int y=titleY+12, rh=Math.min(36,Math.max(25,(h-268)/5));
+            for (int i=0;i<ranks.size();i++) {
+                FrameState.Snake s=ranks.get(i); int mid=y+rh/2;
+                if(s.id()==myId) { g.setColor(Theme.SOFT); g.fillRoundRect(9,y,w-18,rh-2,10,10); }
+                g.setFont(Theme.latin(14,true)); g.setColor(Theme.MUTED); g.drawString(""+(i+1),19,mid+5);
+                g.setColor(Theme.snake(s.colorIndex())); g.fillOval(39,mid-8,17,17);
+                g.setColor(Color.WHITE); g.fillOval(46,mid-7,7,7); g.fillOval(50,mid-1,7,7);
+                g.setColor(Theme.INK); g.fillOval(49,mid-5,3,3); g.fillOval(53,mid+1,3,3);
+                g.setFont(Theme.font(14,s.id()==myId)); g.drawString(Theme.fit(s.name(),g.getFontMetrics(),w-131),65,mid+5);
+                String number=Integer.toString(s.length()); g.setFont(Theme.latin(16,true));
+                g.drawString(number,w-20-g.getFontMetrics().stringWidth(number),mid+6); y+=rh;
+            }
+            if(ranks.isEmpty()) { g.setFont(Theme.font(13,false)); g.setColor(Theme.MUTED); g.drawString("等待玩家入場",17,y+18); }
+            int divider=Math.max(189,y+14);
+            g.setColor(Theme.LINE); g.drawLine(16,divider,w-16,divider);
+            g.setColor(Theme.INK); g.setFont(Theme.font(16,true)); g.drawString("場地雷達",16,divider+27);
+            g.setColor(Theme.MUTED); g.setFont(Theme.font(11,false));
+            g.drawString("雙圈為你的位置",w-16-g.getFontMetrics().stringWidth("雙圈為你的位置"),divider+26);
+            double top=divider+38, size=Math.min(Math.min(w-48,h-top-14),175);
+            if(size>30) radar(g,w/2.0,top+(h-top-8)/2.0,size/2.0);
+            g.dispose();
+        }
+        private void radar(Graphics2D g,double cx,double cy,double r) {
+            Ellipse2D circle=new Ellipse2D.Double(cx-r,cy-r,r*2,r*2);
+            g.setColor(new Color(0xEBF2E7)); g.fill(circle);
+            g.setColor(new Color(0xCAD9C8));
+            for(double f:new double[]{.36,.69,1.0}) g.draw(new Ellipse2D.Double(cx-r*f,cy-r*f,2*r*f,2*r*f));
+            g.draw(new Line2D.Double(cx-r,cy,cx+r,cy)); g.draw(new Line2D.Double(cx,cy-r,cx,cy+r));
+            if(frame==null) return;
+            for(FrameState.Snake s:frame.snakes()) {
+                if(!s.alive() || s.body().isEmpty()) continue;
+                FrameState.Point head=s.body().get(0);
+                double x=cx+r*head.x()/frame.radius(),y=cy+r*head.y()/frame.radius();
+                if(s.id()==myId) { g.setColor(Theme.INK); g.draw(new Ellipse2D.Double(x-6,y-6,12,12)); }
+                g.setColor(Theme.snake(s.colorIndex())); g.fill(new Ellipse2D.Double(x-3.5,y-3.5,7,7));
+            }
+        }
+    }
+}

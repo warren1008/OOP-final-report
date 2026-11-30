@@ -1,3 +1,3 @@
 @echo off
-call "%~dp0build.cmd" -Test
+call "%~dp0build.cmd" -Test %*
 exit /b %errorlevel%

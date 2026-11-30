@@ -1,0 +1,1 @@
+Only this launcher smoke test server was stopped; this is not a GUI close test.

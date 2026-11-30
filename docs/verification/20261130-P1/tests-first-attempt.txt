@@ -1,0 +1,20 @@
+BUILD arena; JDK C:\Program Files\Java\jdk-25.0.2; --release 17; 12 production files
+START Arena V3 2026-11-30T23:25:24.852834500+08:00
+PASS P1 protocol: golden bytes, immutable snapshots, UTF, boundaries, malformed fields and action bounds
+Exception in thread "main" java.net.SocketException: Permission denied: getsockopt
+	at java.base/sun.nio.ch.Net.pollConnect(Native Method)
+	at java.base/sun.nio.ch.Net.pollConnectNow(Net.java:639)
+	at java.base/sun.nio.ch.NioSocketImpl.timedFinishConnect(NioSocketImpl.java:543)
+	at java.base/sun.nio.ch.NioSocketImpl.connect(NioSocketImpl.java:594)
+	at java.base/java.net.SocksSocketImpl.connect(SocksSocketImpl.java:284)
+	at java.base/java.net.Socket.connect(Socket.java:659)
+	at arena.NetworkTests.socket(NetworkTests.java:10)
+	at arena.NetworkTests.rejection(NetworkTests.java:13)
+	at arena.NetworkTests.run(NetworkTests.java:25)
+	at arena.ArenaTests.main(ArenaTests.java:7)
+Tests failed: 1
+At C:\Users\User\Desktop\貪吃蛇\OOP-final-report\build.ps1:33 char:40
++ ...      if ($LASTEXITCODE -ne 0) { throw "Tests failed: $LASTEXITCODE" }
++                                     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : OperationStopped: (Tests failed: 1:String) [], RuntimeException
+    + FullyQualifiedErrorId : Tests failed: 1

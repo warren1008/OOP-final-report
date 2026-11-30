@@ -1,0 +1,7 @@
+BUILD arena; JDK C:\Program Files\Java\jdk-25.0.2; --release 17; 12 production files
+CLASSPATH C:\Users\User\Desktop\貪吃蛇\OOP-final-report\build\arena\runs\20261130-232712-249-99db283a\classes
+START Arena V3 2026-11-30T23:27:14.946402800+08:00
+PASS P1 protocol: golden bytes, immutable snapshots, UTF, boundaries, malformed fields and action bounds
+PASS P1 TCP: version/magic/name rejection, 5+1 clients, boost, EOF, fragmented and coalesced commands, cleanup
+RESULT Arena: 172 checks passed; prototype tests are separate.
+END 2026-11-30T23:27:15.981857+08:00

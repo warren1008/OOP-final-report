@@ -1,0 +1,4 @@
+BUILD arena; JDK C:\Program Files\Java\jdk-25.0.2; --release 17; 12 production files
+CLASSPATH C:\Users\User\Desktop\貪吃蛇\OOP-final-report\build\arena\runs\20261130-232759-087-6560a6c9\classes
+RUN arena.ArenaServer; client settings are entered in the lobby.
+伺服器已啟動，玩家可使用 TCP 連線埠 55277 加入房間。

@@ -1,5 +1,3 @@
 @echo off
-cd /d "%~dp0"
-call build.cmd
-if errorlevel 1 exit /b 1
-java -Dfile.encoding=UTF-8 -cp build SnakeServer %*
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File "%~dp0scripts\run.ps1" -Mode Server %*
+exit /b %errorlevel%

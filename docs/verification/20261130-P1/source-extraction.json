@@ -1,0 +1,74 @@
+[
+  {
+    "class": "ArenaClient",
+    "upstream": "貪吃蛇第三版 (特殊食物+技能)(進去大廳右上角有說明)/ArenaClient.java",
+    "canonical": "src/main/java/arena/ArenaClient.java",
+    "extracted_class_sha256": "387a20c6e1b9bbd308c226b016f33f28657fb9ba2771d54708beae58f580beac"
+  },
+  {
+    "class": "SnakeArena",
+    "upstream": "貪吃蛇第三版 (特殊食物+技能)(進去大廳右上角有說明)/ArenaClient.java",
+    "canonical": "src/main/java/arena/SnakeArena.java",
+    "extracted_class_sha256": "ce04a3a598c1c8ad7ca3cf178acb7e4349388e21a5aed92da438d900e35991b7"
+  },
+  {
+    "class": "LobbyPanel",
+    "upstream": "貪吃蛇第三版 (特殊食物+技能)(進去大廳右上角有說明)/ArenaClient.java",
+    "canonical": "src/main/java/arena/LobbyPanel.java",
+    "extracted_class_sha256": "296904b577cecf12d6143337d7d8b8c46eeb837b4624e48ac4732a84886884ed"
+  },
+  {
+    "class": "FoodGuide",
+    "upstream": "貪吃蛇第三版 (特殊食物+技能)(進去大廳右上角有說明)/ArenaClient.java",
+    "canonical": "src/main/java/arena/FoodGuide.java",
+    "extracted_class_sha256": "6947721f5135344f67786c564323608a40e7d1497617a0e4fabd25b8701d27f8"
+  },
+  {
+    "class": "MatchPanel",
+    "upstream": "貪吃蛇第三版 (特殊食物+技能)(進去大廳右上角有說明)/ArenaClient.java",
+    "canonical": "src/main/java/arena/MatchPanel.java",
+    "extracted_class_sha256": "33b9e0273697045f343f0606751d8fda0368616019f576f616d7dd313009743e"
+  },
+  {
+    "class": "ArenaView",
+    "upstream": "貪吃蛇第三版 (特殊食物+技能)(進去大廳右上角有說明)/ArenaClient.java",
+    "canonical": "src/main/java/arena/ArenaView.java",
+    "extracted_class_sha256": "3639841476f43bb17d00de5629be6b81601b20f8faa41a3be1447f87a45b4329"
+  },
+  {
+    "class": "ArenaPoster",
+    "upstream": "貪吃蛇第三版 (特殊食物+技能)(進去大廳右上角有說明)/ArenaClient.java",
+    "canonical": "src/main/java/arena/ArenaPoster.java",
+    "extracted_class_sha256": "0b470f373f6780681fd34feb92cb3ecfa6feacde654539cc6bf00dbaa00ab104"
+  },
+  {
+    "class": "Theme",
+    "upstream": "貪吃蛇第三版 (特殊食物+技能)(進去大廳右上角有說明)/ArenaClient.java",
+    "canonical": "src/main/java/arena/Theme.java",
+    "extracted_class_sha256": "d9bd65670b7ab8f1fa62c0bf7fc46d0907e0d3ff8baa017d10e2e5a962d826aa"
+  },
+  {
+    "class": "ArenaServer",
+    "upstream": "貪吃蛇第三版 (特殊食物+技能)(進去大廳右上角有說明)/ArenaServer.java",
+    "canonical": "src/main/java/arena/ArenaServer.java",
+    "extracted_class_sha256": "0bb2851f651ecdf46a2454c4bf8f15e0c63d675088de41229bc6672860f90573"
+  },
+  {
+    "class": "ArenaWorld",
+    "upstream": "貪吃蛇第三版 (特殊食物+技能)(進去大廳右上角有說明)/ArenaServer.java",
+    "canonical": "src/main/java/arena/ArenaWorld.java",
+    "extracted_class_sha256": "566fcd96804130d707febd86820dde93b80a2432de40d8d43655bd9a901f374e"
+  },
+  {
+    "class": "FrameState",
+    "upstream": "貪吃蛇第三版 (特殊食物+技能)(進去大廳右上角有說明)/FrameState.java",
+    "canonical": "src/main/java/arena/FrameState.java",
+    "extracted_class_sha256": "905a8813b8feecf7a31a910c347ea27fd9387a1aad12ce445aba25f647b441dd"
+  },
+  {
+    "class": "ArenaWire",
+    "upstream": "貪吃蛇第三版 (特殊食物+技能)(進去大廳右上角有說明)/FrameState.java",
+    "canonical": "src/main/java/arena/ArenaWire.java",
+    "extracted_class_sha256": "b91f916d396e97ee58e0b3adc7e09516c7c134f66834387dc7c91099fa7e6ca5"
+  }
+]
