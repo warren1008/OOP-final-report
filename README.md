@@ -19,7 +19,7 @@
 
 需要專用 Server 時才執行 `.\run-server.cmd -Port 5278`，兩個 Client 都從大廳「加入房間」填該埠。不同電腦填 Server 所在電腦的區網 IP；實體雙機驗收仍須實測，不以 loopback 代替。
 
-完整測試含正式 5／8／12 秒的期限檢查，約需 40 秒；GUI 測試另花數秒。測試用合成慢送端／元件動作與真實人手操作分開記。五 Client 同機持續運作工具：`powershell -File scripts/soak.ps1 -Seconds 600`，結果仍不代表實體雙機。
+目前核心 369 checks，加上 live Swing／重連共 383 checks；完整測試含正式 5／8／12 秒的期限檢查，約需 40 秒，GUI 另花數秒。測試用合成慢送端／元件動作與真實人手操作分開記。五 Client 同機持續運作工具：`powershell -File scripts/soak.ps1 -Seconds 600`，結果仍不代表實體雙機。
 
 滑鼠瞄準、方向鍵轉向，按住空白消耗長度加速，Q/W/E 使用對應技能；右上角可開啟「食物與技能」。死亡可再玩，只重生本人；離開後重新加入是新連線／id。房主離開會關閉房間並中斷其他玩家，畫面會先提醒。
 
@@ -63,4 +63,4 @@ P1 是從組員三個檔案抽出原有 12 類別，保留 package arena 與現�
 
 遠端 [warren1008/OOP-final-report](https://github.com/warren1008/OOP-final-report)；開始工作先 fetch、看 status／差異，保留組員新增內容。本機階段成果可提交並整合 dev；push、PR 或遠端合併仍須另詢問。本次不自動推送。
 
-五項必繳、雙機待驗單與展示／QA 見 [交付與外部驗收](docs/交付與外部驗收.md)。已核對並提交後，可用 `powershell -File scripts/package.ps1` 從該提交建立展示候選 ZIP 與 SHA-256；封版仍須外部驗收及組員簽核。
+P1～P5 已通過限定範圍，五 TCP 同機 600007 ms 與乾淨副本 383 checks 已通過；實體雙機及人工簽核仍待外部，尚未正式封版。五項必繳、雙機待驗單與展示／QA 見 [交付與外部驗收](docs/交付與外部驗收.md)。已核對並提交後，可用 `powershell -File scripts/package.ps1` 從該提交建立展示候選 ZIP 與 SHA-256；封版仍須外部驗收及組員簽核。

@@ -1,0 +1,12 @@
+{
+  "candidate": "8e923cafac1cf521e9f7822e92dd227f0cc0aaaa",
+  "clean_test_checks": 383,
+  "clean_archive_has_no_git": true,
+  "java_target_major": 61,
+  "production_source_count": 18,
+  "source_equivalence": "only CRLF normalized",
+  "p0_frozen_evidence_hashes": 39,
+  "p0_hash_check": "PASS",
+  "physical_two_machine": "PENDING_EXTERNAL",
+  "human_signoff": "PENDING"
+}

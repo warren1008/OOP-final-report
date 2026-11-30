@@ -1,0 +1,119 @@
+{
+  "candidate": "8e923cafac1cf521e9f7822e92dd227f0cc0aaaa",
+  "archive": "C:\\Users\\User\\Desktop\\貪吃蛇\\OOP-final-report\\build\\clean-8e923ca.zip",
+  "clean_directory": "C:\\Users\\User\\Desktop\\貪吃蛇\\OOP-final-report\\build\\clean-8e923ca",
+  "evidence": "C:\\Users\\User\\Desktop\\貪吃蛇\\OOP-final-report\\docs\\verification\\20261201-P7",
+  "production_sources": {
+    "src/main/java/arena/AliveState.java": {
+      "git_blob_sha256": "91ed74f316c369cdd75dd30683afe06fc565114d4fd1fd989ebbf87c4a23899f",
+      "archive_sha256": "824d579b6a36ab7d5670d8ab769a6898bd4b319749cce70b8fb1bafa7109f886",
+      "normalized_sha256": "91ed74f316c369cdd75dd30683afe06fc565114d4fd1fd989ebbf87c4a23899f",
+      "only_line_endings_differ": true
+    },
+    "src/main/java/arena/ArenaClient.java": {
+      "git_blob_sha256": "7d30614da8c3fe61623be10f3b200ff475b6b4886898ef4de113d4a9b3555d59",
+      "archive_sha256": "b65a86de65082a53ef1fd832bc19cc8c7f0436484547e0fdb45118271856efc3",
+      "normalized_sha256": "7d30614da8c3fe61623be10f3b200ff475b6b4886898ef4de113d4a9b3555d59",
+      "only_line_endings_differ": true
+    },
+    "src/main/java/arena/ArenaModel.java": {
+      "git_blob_sha256": "b8ba00afee986957274bd1e418782e5329cead5c7ebbdeda4689c50f96a4a6b7",
+      "archive_sha256": "751115a3e37aaee246e63cccdf64534e7f5ab2eea2f9202ad6ca482d753f3a47",
+      "normalized_sha256": "b8ba00afee986957274bd1e418782e5329cead5c7ebbdeda4689c50f96a4a6b7",
+      "only_line_endings_differ": true
+    },
+    "src/main/java/arena/ArenaPoster.java": {
+      "git_blob_sha256": "18521debd85aae862571ebf21d8074539ff998d7ad2030195babc5f28f787915",
+      "archive_sha256": "b2affb7dea9fce7fa4f91c7c48ed461fab522ea18f3ca669c2d70b64aace5b0d",
+      "normalized_sha256": "18521debd85aae862571ebf21d8074539ff998d7ad2030195babc5f28f787915",
+      "only_line_endings_differ": true
+    },
+    "src/main/java/arena/ArenaServer.java": {
+      "git_blob_sha256": "36472316c4c60bc22aa7c3253f82689a7eb04a3a51d14cab31eb05e1201c52a3",
+      "archive_sha256": "3f98c18258f68cb403f4ea355cc50774cba2d390c0a25133621abd912efaac2f",
+      "normalized_sha256": "36472316c4c60bc22aa7c3253f82689a7eb04a3a51d14cab31eb05e1201c52a3",
+      "only_line_endings_differ": true
+    },
+    "src/main/java/arena/ArenaSnapshotListener.java": {
+      "git_blob_sha256": "48e928d7dbccbe0d746109e4780e6b83de3a8374506483b3bb63b136b38883e4",
+      "archive_sha256": "eff94b93f6234d3801066abfdf55e5749bab1be7347e33b97cc062990ceea1ec",
+      "normalized_sha256": "48e928d7dbccbe0d746109e4780e6b83de3a8374506483b3bb63b136b38883e4",
+      "only_line_endings_differ": true
+    },
+    "src/main/java/arena/ArenaView.java": {
+      "git_blob_sha256": "2e9d855ddbcf97164cc0efe107ba9e27ce9d208ce76ac6bfeba7547cba186489",
+      "archive_sha256": "2692b9de487b558f4338a406b175bbc595b2021698dc9097fafd12ebe6c51fe0",
+      "normalized_sha256": "2e9d855ddbcf97164cc0efe107ba9e27ce9d208ce76ac6bfeba7547cba186489",
+      "only_line_endings_differ": true
+    },
+    "src/main/java/arena/ArenaWire.java": {
+      "git_blob_sha256": "5f0208141e8af855a35e32c302ddec7c657e778d75571a8b1de0ef6151859c0c",
+      "archive_sha256": "78704a9208a0b81f203aff8d9b618abd3442a5b60f23e9371c5123c735d9b105",
+      "normalized_sha256": "5f0208141e8af855a35e32c302ddec7c657e778d75571a8b1de0ef6151859c0c",
+      "only_line_endings_differ": true
+    },
+    "src/main/java/arena/ArenaWorld.java": {
+      "git_blob_sha256": "a725b830a55b1b4d690090dba326ee138498b7103246041d66070fd15d3ef27f",
+      "archive_sha256": "1ff19dd1993b889779dec33365feaca63c27da5f3201b91da8fdd52f5b923e78",
+      "normalized_sha256": "a725b830a55b1b4d690090dba326ee138498b7103246041d66070fd15d3ef27f",
+      "only_line_endings_differ": true
+    },
+    "src/main/java/arena/EliminatedState.java": {
+      "git_blob_sha256": "cdb7a22f19d5b1d753b4d1f02a03897cd3016a2a3d737ed4244ab9bb445ee697",
+      "archive_sha256": "3d48a3f76ee81a5c6d4297ac480f26a9060a5a3fd3c6978290347ff70fb2c9a2",
+      "normalized_sha256": "cdb7a22f19d5b1d753b4d1f02a03897cd3016a2a3d737ed4244ab9bb445ee697",
+      "only_line_endings_differ": true
+    },
+    "src/main/java/arena/FoodGuide.java": {
+      "git_blob_sha256": "5869a16f54155703e1e6594be4a7bb1e0e3db89f9a85b986be49604857df421e",
+      "archive_sha256": "32b3f2da2638d59cc3cc57dd11dc3ea81eaeff61ee5ea2076d418482f4bb51cd",
+      "normalized_sha256": "5869a16f54155703e1e6594be4a7bb1e0e3db89f9a85b986be49604857df421e",
+      "only_line_endings_differ": true
+    },
+    "src/main/java/arena/FrameState.java": {
+      "git_blob_sha256": "17c7c4382cba98661701a7b93f3326c25f67bddebac155403b2a678c49efe1e2",
+      "archive_sha256": "cbcb3782cfb86496ef38e9d0147b54738eff127ab6b8450a5da9526f12488e91",
+      "normalized_sha256": "17c7c4382cba98661701a7b93f3326c25f67bddebac155403b2a678c49efe1e2",
+      "only_line_endings_differ": true
+    },
+    "src/main/java/arena/LobbyPanel.java": {
+      "git_blob_sha256": "2b2ef7c42035a1d0351e7c69bfe708d19379e4f7a59f5daa395f73e039cb87d7",
+      "archive_sha256": "c71988fae5d418cf9fbe4a9538f29c728cc32ca5f15dcbd5f2b7b91bfce5ad98",
+      "normalized_sha256": "2b2ef7c42035a1d0351e7c69bfe708d19379e4f7a59f5daa395f73e039cb87d7",
+      "only_line_endings_differ": true
+    },
+    "src/main/java/arena/MatchPanel.java": {
+      "git_blob_sha256": "1f58e3726c0083e4f9f9eddaa713de7442c10808c0c6384d332c3e97f8b5d5ba",
+      "archive_sha256": "c4d76f86e258b35b27fbad6fd21b422ce406c7d8651a1a7e73b105f055cc6b86",
+      "normalized_sha256": "1f58e3726c0083e4f9f9eddaa713de7442c10808c0c6384d332c3e97f8b5d5ba",
+      "only_line_endings_differ": true
+    },
+    "src/main/java/arena/PlayerState.java": {
+      "git_blob_sha256": "0544772779174ed6ae70b997b47be4490801dd099cc4e1c83fa168eec47cb3ba",
+      "archive_sha256": "9a8a6f1c458f3221314a763dbbab75a1e0bc31c8e463a6c716297104cd887993",
+      "normalized_sha256": "0544772779174ed6ae70b997b47be4490801dd099cc4e1c83fa168eec47cb3ba",
+      "only_line_endings_differ": true
+    },
+    "src/main/java/arena/SnakeArena.java": {
+      "git_blob_sha256": "4fda11ff1fc766a36903d03713b79b01daddc0c29b7afcb00c17bc07165044b5",
+      "archive_sha256": "c1024a87766fdaf8fef042a7560a6fc40763b8b4ec214028c7677ce867e13dee",
+      "normalized_sha256": "4fda11ff1fc766a36903d03713b79b01daddc0c29b7afcb00c17bc07165044b5",
+      "only_line_endings_differ": true
+    },
+    "src/main/java/arena/SocketReadDeadline.java": {
+      "git_blob_sha256": "1bb3dbbe9f79823880f7f681a5f73763d994ced94d53bd4056bd24d18baa2f8a",
+      "archive_sha256": "c6b256df213b9b8fe379542fd9fd98d673ce7ebf9cabe8b340aff0dcf291c1ef",
+      "normalized_sha256": "1bb3dbbe9f79823880f7f681a5f73763d994ced94d53bd4056bd24d18baa2f8a",
+      "only_line_endings_differ": true
+    },
+    "src/main/java/arena/Theme.java": {
+      "git_blob_sha256": "0cf4d5c4fab074386dc8b72a33797db63c766236421db5969063a1a548d2272a",
+      "archive_sha256": "b347c44b09432516a96dc2a410e7766b7367e857b30a67dd7f1dfbea0295cc61",
+      "normalized_sha256": "0cf4d5c4fab074386dc8b72a33797db63c766236421db5969063a1a548d2272a",
+      "only_line_endings_differ": true
+    }
+  },
+  "archive_sha256": "226e3324db4b2dd171c469f7762a7e0b3a4ce63d514249532663293a4963d269",
+  "pretest_no_git_or_build": "initial precheck passed before compilation; source-byte check then failed on CRLF conversion",
+  "source_comparison": "PASS after normalizing only CRLF to LF; no other differences"
+}
