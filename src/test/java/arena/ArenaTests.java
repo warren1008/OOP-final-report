@@ -6,6 +6,7 @@ public final class ArenaTests {
         ProtocolTests.run();
         NetworkTests.run();
         WorldTests.run();
+        StateTests.run();
         System.out.println("RESULT Arena: "+TestSupport.checks+" checks passed; prototype tests are separate.");
         System.out.println("END "+java.time.OffsetDateTime.now());
     }

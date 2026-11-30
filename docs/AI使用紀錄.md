@@ -1,5 +1,9 @@
 # AI 使用紀錄
 
+## 2026-11-30：P3 自由重生 State
+
+feature/p3-state，開始 c56213e；先寫狀態圖／責任，再由 Player Context 委派 AliveState／EliminatedState 的移動、轉向、加速、技能與重生。不是 enum、旗標或空類別。test.cmd 通過 306 checks，新增 13 項 State 驗證及三次個人死亡／重生，P1／P2 全回歸通過；不是共同新局或 GUI／雙機驗收。[P3 證據](verification/20261130-P3/README.md)、[架構與模式](架構與模式.md)。沒有改既有炸彈生命週期、無遠端寫入／子代理，AI 不代表組員簽核。接續 P4 Observer／GUI。
+
 ## 2026-11-30：P2 規則與技能
 
 依使用者確認的玩法與連續階段授權完成 P2；無子代理、無遠端寫入。新增 Random 注入建構子、測試專用 WorldFixture 與 WorldTests，293 checks 通過。未改參數、未把 API 測試寫成真實按鍵驗收。已放炸彈跨重生保留沿用原規則並記錄；未私自改成清除。[P2 證據](verification/20261130-P2/README.md)。

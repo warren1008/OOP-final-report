@@ -79,28 +79,27 @@ final class ArenaWorld {
 
     synchronized void steer(int id, double angle) {
         Player player = players.get(id);
-        if (player != null && player.alive && Double.isFinite(angle)) {
-            player.targetAngle = Math.atan2(Math.sin(angle), Math.cos(angle));
-        }
+        if (player != null) player.steer(angle);
     }
 
     synchronized void respawn(int id) {
         Player player = players.get(id);
-        if (player != null && !player.alive) {
-            spawn(player);
-        }
+        if (player != null) player.respawn(this);
     }
 
     synchronized void setBoost(int id, boolean held) {
         Player player = players.get(id);
-        if (player != null && player.alive) {
-            player.boostHeld = held;
-        }
+        if (player != null) player.setBoost(held);
     }
 
     synchronized void useSkill(int id, int slot) {
         Player player = players.get(id);
-        if (player == null || !player.alive || slot < 0 || slot >= player.skills.size()) return;
+        if (player != null) player.useSkill(this, slot);
+    }
+
+    void activateSkill(Player player, int slot) {
+        if (slot < 0 || slot >= player.skills.size()) return;
+        int id = player.id;
         FrameState.Kind kind = player.skills.get(slot);
         Point head = player.body.get(0);
         switch (kind) {
@@ -119,7 +118,7 @@ final class ArenaWorld {
         Point center = thief.body.get(0);
         int gained = 0;
         for (Player other : players.values()) {
-            if (!other.alive || other == thief) continue;
+            if (!other.isAlive() || other == thief) continue;
             Point head = other.body.get(0);
             if (distanceSquared(center.x(), center.y(), head.x(), head.y())
                     > FrameState.THIEF_RADIUS * FrameState.THIEF_RADIUS) continue;
@@ -135,23 +134,19 @@ final class ArenaWorld {
     synchronized void step() {
         tick++;
         for (Player player : players.values()) {
-            if (player.alive) {
-                player.advance();
-            }
+            player.advance();
         }
 
         // Resolve every contact against the same positions, including simultaneous head-on hits.
         Set<Player> crashed = new HashSet<>();
         resolveBombs(crashed);
         for (Player player : players.values()) {
-            if (player.alive && collided(player)) {
+            if (player.isAlive() && collided(player)) {
                 crashed.add(player);
             }
         }
         for (Player player : crashed) {
-            player.alive = false;
-            player.boosting = false;
-            player.ghostUntilTick = 0;
+            player.eliminate();
         }
         eatFood();
         refillFood();
@@ -167,7 +162,7 @@ final class ArenaWorld {
 
         // All blasts on a tick see the original body. Each bead contributes at most one loss.
         for (Player player : players.values()) {
-            if (!player.alive) continue;
+            if (!player.isAlive()) continue;
             int hit = 0;
             for (Point bead : player.body) {
                 for (FrameState.Bomb bomb : exploding) {
@@ -186,7 +181,7 @@ final class ArenaWorld {
     synchronized FrameState snapshot() {
         List<Snake> snakes = new ArrayList<>(players.size());
         for (Player player : players.values()) {
-            snakes.add(new Snake(player.id, player.name, player.color, player.alive,
+            snakes.add(new Snake(player.id, player.name, player.color, player.isAlive(),
                     player.angle, player.body.size(), player.body, player.skills,
                     player.ghostUntilTick, player.boosting));
         }
@@ -200,7 +195,7 @@ final class ArenaWorld {
             return true;
         }
         for (Player other : players.values()) {
-            if (!other.alive) {
+            if (!other.isAlive()) {
                 continue;
             }
             if (other != player && (other.ghostUntilTick >= tick || player.ghostUntilTick >= tick)) {
@@ -226,7 +221,7 @@ final class ArenaWorld {
             double radiusSquared = pellet.kind() == FrameState.Kind.NORMAL ? EAT_DISTANCE_SQUARED : SPECIAL_EAT_DISTANCE_SQUARED;
             double best = Double.POSITIVE_INFINITY;
             for (Player player : players.values()) {
-                if (!player.alive) {
+                if (!player.isAlive()) {
                     continue;
                 }
                 Point head = player.body.get(0);
@@ -282,7 +277,7 @@ final class ArenaWorld {
         }
     }
 
-    private void spawn(Player player) {
+    void spawn(Player player) {
         // Reserve a clear starting line for the body and the first second of travel.
         double base = ringRotation + player.color * Math.PI * 2 / MAX_PLAYERS;
         Spawn best = null;
@@ -318,7 +313,7 @@ final class ArenaWorld {
         double tailDistance = (INITIAL_LENGTH - 1) * BEAD_SPACING;
         double closest = Double.POSITIVE_INFINITY;
         for (Player player : players.values()) {
-            if (!player.alive) {
+            if (!player.isAlive()) {
                 continue;
             }
             for (Point bead : player.body) {
@@ -340,7 +335,7 @@ final class ArenaWorld {
     private record Spawn(Point head, double angle) {}
     private record TrailSample(Point point, double distance) {}
 
-    private static final class Player {
+    static final class Player {
         final int id;
         final String name;
         final int color;
@@ -354,7 +349,7 @@ final class ArenaWorld {
         long ghostUntilTick;
         boolean boostHeld;
         boolean boosting;
-        boolean alive;
+        private PlayerState state = EliminatedState.INSTANCE;
 
         Player(int id, String name, int color) {
             this.id = id;
@@ -362,8 +357,19 @@ final class ArenaWorld {
             this.color = color;
         }
 
+        boolean isAlive() { return state.isAlive(); }
+        void advance() { state.advance(this); }
+        void steer(double angle) { state.steer(this, angle); }
+        void setBoost(boolean held) { state.setBoost(this, held); }
+        void useSkill(ArenaWorld world, int slot) { state.useSkill(world, this, slot); }
+        void respawn(ArenaWorld world) { state.respawn(world, this); }
+        void eliminate() {
+            state = EliminatedState.INSTANCE;
+            state.enter(this);
+        }
+
         void reset(Spawn spawn) {
-            alive = true;
+            state = AliveState.INSTANCE;
             length = INITIAL_LENGTH;
             boostTicks = 0;
             boostHeld = false;
@@ -389,7 +395,7 @@ final class ArenaWorld {
             sampleBody();
         }
 
-        void advance() {
+        void advanceBody() {
             double delta = Math.atan2(Math.sin(targetAngle - angle), Math.cos(targetAngle - angle));
             angle += Math.max(-MAX_TURN, Math.min(MAX_TURN, delta));
             angle = Math.atan2(Math.sin(angle), Math.cos(angle));
