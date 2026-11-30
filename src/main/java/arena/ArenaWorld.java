@@ -35,8 +35,8 @@ final class ArenaWorld {
     private static final double EAT_DISTANCE_SQUARED = 15 * 15;
     private static final double SPECIAL_EAT_DISTANCE_SQUARED = 19 * 19;
 
-    private final Random random = new Random();
-    private final double ringRotation = random.nextDouble() * Math.PI * 2;
+    private final Random random;
+    private final double ringRotation;
     private final Map<Integer, Player> players = new LinkedHashMap<>();
     private final List<Pellet> food = new ArrayList<>();
     private final List<FrameState.Bomb> bombs = new ArrayList<>();
@@ -44,6 +44,13 @@ final class ArenaWorld {
     private int nextId = 1;
 
     ArenaWorld() {
+        this(new Random());
+    }
+
+    /** A seeded source permits repeatable rule scenarios without a GUI or Socket. */
+    ArenaWorld(Random random) {
+        this.random = java.util.Objects.requireNonNull(random);
+        ringRotation = random.nextDouble() * Math.PI * 2;
         refillFood();
     }
 
