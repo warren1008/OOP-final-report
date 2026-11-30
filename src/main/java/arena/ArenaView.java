@@ -15,7 +15,7 @@ import java.util.Set;
 import java.util.function.DoubleConsumer;
 import javax.swing.*;
 
-final class ArenaView extends JPanel {
+final class ArenaView extends JPanel implements ArenaSnapshotListener {
     private static final Color FIELD = new Color(249, 250, 240);
     private static final Color OUTSIDE = new Color(225, 235, 219);
     private static final Color GRID = new Color(223, 230, 216);
@@ -62,6 +62,8 @@ final class ArenaView extends JPanel {
         setBackground(FIELD);
         setPreferredSize(new Dimension(720, 540));
         setFocusable(true);
+        // The board consumes game keys, not text composition. Lobby text fields keep IME support.
+        enableInputMethods(false);
         setCursor(Cursor.getPredefinedCursor(Cursor.CROSSHAIR_CURSOR));
         addFocusListener(new java.awt.event.FocusAdapter() {
             @Override public void focusLost(java.awt.event.FocusEvent e) { clearInput(); }
@@ -123,6 +125,10 @@ final class ArenaView extends JPanel {
         if (player == null || !player.alive()) clearInput();
         if (isShowing() && !animation.isRunning()) animation.start();
         repaint();
+    }
+
+    @Override public void onSnapshot(FrameState frame, int id) {
+        if (frame == null) reset(); else showFrame(frame, id);
     }
 
     public void reset() {

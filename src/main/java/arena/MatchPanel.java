@@ -9,7 +9,9 @@ import java.util.function.DoubleConsumer;
 import javax.swing.*;
 import javax.swing.border.EmptyBorder;
 
-final class MatchPanel extends JPanel {
+final class MatchPanel extends JPanel implements ArenaSnapshotListener, AutoCloseable {
+    private final ArenaModel model = new ArenaModel();
+    private final List<ArenaModel.Subscription> subscriptions = new java.util.ArrayList<>();
     private final ArenaView view;
     private final SkillBar skillBar = new SkillBar();
     private final Scoreboard scores=new Scoreboard();
@@ -77,11 +79,17 @@ final class MatchPanel extends JPanel {
     void focusField() { if (view.isShowing() && !shade.isVisible()) view.requestFocusInWindow(); }
     void open(boolean hosting,int port) {
         reset();
+        subscriptions.add(model.subscribe(view));
+        subscriptions.add(model.subscribe(scores));
+        subscriptions.add(model.subscribe(this));
         roomLabel.setText((hosting ? "房主" : "已加入房間")+" · "+port);
     }
     void update(FrameState frame,int id) {
         if(disconnected) return;
-        view.showFrame(frame,id); scores.update(frame,id);
+        model.publish(frame,id);
+    }
+    @Override public void onSnapshot(FrameState frame,int id) {
+        if (frame == null) { skillBar.update(List.of(), false); return; }
         FrameState.Snake me=frame.snakes().stream().filter(s->s.id()==id).findFirst().orElse(null);
         if(me==null) return;
         skillBar.update(me.alive() ? me.skills() : List.of(), me.alive() && me.boosting());
@@ -95,15 +103,19 @@ final class MatchPanel extends JPanel {
         }
     }
     void lost(String reason) {
-        disconnected=true; view.reset(); skillBar.update(List.of(), false);
+        reset(); disconnected=true;
         resultTitle.setFont(Theme.font(24,true)); resultTitle.setText("連線已中斷");
         resultText.setText(reason); retry.setVisible(false); shade.setVisible(true); roomInfo.setEnabled(false);
         roomLabel.setText("●  已離線"); leaveOverlay.requestFocusInWindow();
     }
     void reset() {
+        model.publish(null,-1);
+        for (ArenaModel.Subscription subscription : subscriptions) subscription.close();
+        subscriptions.clear();
         view.reset(); scores.update(null,-1); skillBar.update(List.of(), false); disconnected=false;
         roomInfo.setEnabled(true); shade.setVisible(false);
     }
+    @Override public void close() { reset(); model.close(); }
     private static final class SkillBar extends JPanel {
         private List<FrameState.Kind> inventory = List.of();
         private boolean boosting;
@@ -158,7 +170,7 @@ final class MatchPanel extends JPanel {
             g.dispose();
         }
     }
-    private static final class Scoreboard extends JPanel {
+    private static final class Scoreboard extends JPanel implements ArenaSnapshotListener {
         private FrameState frame;
         private int myId;
         private List<FrameState.Snake> ranks=List.of();
@@ -172,6 +184,7 @@ final class MatchPanel extends JPanel {
                     .sorted(Comparator.comparingInt(FrameState.Snake::length).reversed().thenComparingInt(FrameState.Snake::id)).toList();
             repaint();
         }
+        @Override public void onSnapshot(FrameState frame,int id) { update(frame,id); }
         @Override protected void paintComponent(Graphics original) {
             Graphics2D g=(Graphics2D)original.create(); Theme.smooth(g);
             int w=getWidth(),h=getHeight();

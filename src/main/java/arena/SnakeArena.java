@@ -30,7 +30,7 @@ final class SnakeArena {
         window.setDefaultCloseOperation(WindowConstants.DO_NOTHING_ON_CLOSE);
         window.addWindowListener(new WindowAdapter() {
             @Override public void windowClosing(WindowEvent e) {
-                if(confirmExit()) { closeRoom(); window.dispose(); }
+                if(confirmExit()) { closeRoom(); match.close(); window.dispose(); }
             }
         });
         window.setIconImages(List.of(Theme.logo(32),Theme.logo(48),Theme.logo(128)));

@@ -1,10 +1,11 @@
-param([switch]$Test, [switch]$Capture, [switch]$Prototype, [string]$JdkHome, [switch]$PassThru)
+param([switch]$Test, [switch]$Capture, [switch]$Prototype, [string]$JdkHome, [switch]$PassThru, [switch]$Gui, [string]$GuiEvidence)
 $ErrorActionPreference = 'Stop'
 [Console]::OutputEncoding = [System.Text.UTF8Encoding]::new($false)
 $OutputEncoding = [Console]::OutputEncoding
 $snakeProject = $PSScriptRoot
 . (Join-Path $snakeProject 'scripts\JavaTools.ps1')
 $snakeJdk = Resolve-SnakeJdk $JdkHome
+if ($Gui -and (-not $Test -or $Prototype)) { throw '-Gui requires -Test for the Arena version.' }
 if ($Capture -and -not $Prototype) { throw 'Capture is a historical prototype tool. Use capture.cmd or -Prototype -Capture.' }
 $snakeVariant = if ($Prototype) { 'prototype' } else { 'arena' }
 $snakeGeneration = (Get-Date -Format 'yyyyMMdd-HHmmss-fff') + '-' + [Guid]::NewGuid().ToString('N').Substring(0,8)
@@ -32,7 +33,12 @@ try {
         $snakeClasspath = $snakeBuild + [IO.Path]::PathSeparator + $snakeTestBuild
         $snakeEntry = if ($Prototype) { 'DisconnectTests' } else { 'arena.ArenaTests' }
         if ($Test) {
-            & $snakeJdk.Java '-Dfile.encoding=UTF-8' '-Dstdout.encoding=UTF-8' '-Dstderr.encoding=UTF-8' -cp $snakeClasspath $snakeEntry
+            $snakeTestArgs = @()
+            if ($Gui) {
+                if (-not $GuiEvidence) { $GuiEvidence = Join-Path $snakeBuildRoot 'gui-evidence' }
+                $snakeTestArgs = @('--gui', $GuiEvidence)
+            }
+            & $snakeJdk.Java '-Dfile.encoding=UTF-8' '-Dstdout.encoding=UTF-8' '-Dstderr.encoding=UTF-8' -cp $snakeClasspath $snakeEntry @snakeTestArgs
             if ($LASTEXITCODE -ne 0) { throw "Tests failed: $LASTEXITCODE" }
         }
         if ($Capture) {

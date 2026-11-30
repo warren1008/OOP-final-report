@@ -7,6 +7,8 @@ public final class ArenaTests {
         NetworkTests.run();
         WorldTests.run();
         StateTests.run();
+        ObserverTests.run();
+        if(args.length>0 && args[0].equals("--gui")) GuiLifecycleTests.run(java.nio.file.Path.of(args[1]));
         System.out.println("RESULT Arena: "+TestSupport.checks+" checks passed; prototype tests are separate.");
         System.out.println("END "+java.time.OffsetDateTime.now());
     }

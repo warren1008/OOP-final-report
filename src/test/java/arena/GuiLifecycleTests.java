@@ -1,0 +1,80 @@
+package arena;
+
+import static arena.TestSupport.*;
+import java.awt.*;
+import java.awt.event.*;
+import java.awt.image.BufferedImage;
+import java.lang.reflect.Method;
+import java.net.*;
+import java.nio.file.*;
+import java.util.concurrent.FutureTask;
+import java.util.function.Supplier;
+import javax.imageio.ImageIO;
+import javax.swing.*;
+
+/** Live Swing + real TCP tests. Component actions are not physical keyboard/OS automation. */
+final class GuiLifecycleTests {
+    static <T> T ui(Supplier<T> task) {
+        FutureTask<T> f=new FutureTask<>(task::get);
+        try {SwingUtilities.invokeAndWait(f);return f.get();}
+        catch(Exception e){throw new AssertionError(e);}
+    }
+    static Object get(Object target,String field){return WorldFixture.get(target,field);}
+    static ArenaClient client(SnakeArena arena){Object room=get(arena,"room");return room==null?null:(ArenaClient)get(room,"client");}
+    static JFrame window(SnakeArena arena){return (JFrame)get(arena,"window");}
+    static MatchPanel panel(SnakeArena arena){return (MatchPanel)get(arena,"match");}
+    static ArenaView view(SnakeArena arena){return (ArenaView)get(panel(arena),"view");}
+    static void form(SnakeArena arena,String name,int port,boolean host) {
+        Object lobby=get(arena,"lobby");
+        if(!host)((JToggleButton)get(lobby,"joinMode")).doClick();
+        ((JTextField)get(lobby,"name")).setText(name);
+        ((JTextField)get(lobby,"port")).setText(Integer.toString(port));
+        if(!host)((JTextField)get(lobby,"host")).setText("127.0.0.1");
+        ((JButton)get(lobby,"enter")).doClick();
+    }
+    static void capture(SnakeArena arena,Path output) {
+        ui(()->{
+            JFrame frame=window(arena);BufferedImage image=new BufferedImage(frame.getWidth(),frame.getHeight(),BufferedImage.TYPE_INT_RGB);
+            Graphics2D graphics=image.createGraphics();frame.printAll(graphics);graphics.dispose();
+            try {ImageIO.write(image,"png",output.toFile());}catch(Exception e){throw new AssertionError(e);}return null;
+        });
+    }
+    static void cleanup(SnakeArena arena) {
+        if(arena==null)return;
+        ui(()->{try {
+            if(window(arena).isDisplayable()){
+                Method close=SnakeArena.class.getDeclaredMethod("closeRoom");close.setAccessible(true);close.invoke(arena);
+                panel(arena).close();window(arena).dispose();
+            }
+        }catch(Exception e){throw new AssertionError(e);}return null;});
+    }
+    static void run(Path output) throws Exception {
+        Files.createDirectories(output);int port;
+        try(ServerSocket free=new ServerSocket(0)){port=free.getLocalPort();}
+        SnakeArena host=ui(SnakeArena::new),guest=null;
+        try {
+            ui(()->{form(host,"GUI-Host",port,true);return null;});
+            await(()->ui(()->client(host)!=null&&client(host).frame()!=null),"live host lobby creates room");
+            guest=ui(SnakeArena::new);final SnakeArena visitor=guest;
+            ui(()->{form(visitor,"GUI-Guest",port,false);return null;});
+            await(()->ui(()->client(visitor)!=null&&client(visitor).frame()!=null&&client(visitor).frame().snakes().size()==2),"two live standard lobbies share TCP room");
+            capture(host,output.resolve("host-two-players.png"));capture(visitor,output.resolve("guest-two-players.png"));
+            ArenaClient guestClient=ui(()->client(visitor));
+            ui(()->{ObserverTests.key(view(visitor),KeyEvent.VK_SPACE,false);return null;});
+            await(()->guestClient.frame().snakes().stream().anyMatch(s->s.id()==guestClient.id()&&s.boosting()),"live GUI binding sends held BOOST_ON through TCP");
+            long startTick=guestClient.frame().tick();
+            await(()->guestClient.frame().tick()>=startTick+26,"live hold lasts over one simulated second");
+            capture(visitor,output.resolve("guest-held-boost.png"));
+            ui(()->{ArenaView v=view(visitor);for(FocusListener listener:v.getFocusListeners())listener.focusLost(new FocusEvent(v,FocusEvent.FOCUS_LOST));return null;});
+            await(()->guestClient.frame().snakes().stream().anyMatch(s->s.id()==guestClient.id()&&!s.boosting()),"live focus callback sends BOOST_OFF through TCP");
+            check(ui(()->((ArenaModel)get(panel(visitor),"model")).listenerCount())==3,"real connected room has three subscriptions");
+            ui(()->{window(visitor).dispatchEvent(new WindowEvent(window(visitor),WindowEvent.WINDOW_CLOSING));return null;});
+            await(()->ui(()->get(host,"previous") instanceof FrameState f && f.snakes().size()==1),"guest close reaches host's displayed snapshot before closing host");
+            check(ui(()->!window(visitor).isDisplayable()&&((ArenaModel)get(panel(visitor),"model")).listenerCount()==0),"guest close disposes and unsubscribes");
+            ui(()->{window(host).dispatchEvent(new WindowEvent(window(host),WindowEvent.WINDOW_CLOSING));return null;});
+            check(ui(()->!window(host).isDisplayable()&&((ArenaModel)get(panel(host),"model")).listenerCount()==0),"host window closes and unsubscribes");
+            try(ServerSocket rebound=new ServerSocket()){rebound.setReuseAddress(true);rebound.bind(new InetSocketAddress(port));check(rebound.isBound(),"GUI close releases server listener");}
+            System.out.println("PASS P4 live Swing: two standard form actions, TCP hold/focus-release, actual close events and observer cleanup; screenshots="+output.toAbsolutePath());
+        } finally {cleanup(guest);cleanup(host);}
+    }
+}
