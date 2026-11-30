@@ -1,0 +1,8 @@
+## dev
+ M README.md
+ M docs/AI使用紀錄.md
+ M docs/遠端更新核對_20261129.md
+ M docs/開發進度.md
+ M docs/驗收紀錄.md
+ M 專案程式開發.md
+?? docs/verification/20261129-P0-v3-gui/

@@ -1,0 +1,2 @@
+# Preserve P0 evidence bytes so recorded SHA-256 values survive checkout.
+docs/verification/20261129-P0-v3-gui/** -text

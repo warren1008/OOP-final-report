@@ -1,0 +1,27 @@
+Client date context: 2026-11-29 Asia/Taipei
+Host timestamp: 
+2026-11-29T23:57:42.2994083+08:00
+START_BRANCH dev
+START_COMMIT 
+ddc116f878096e366bb0b7b8a7dcd3a19a0cc7ee
+INITIAL_WORKTREE clean
+FIRST_FETCH sandbox failed: getaddrinfo() thread failed to start
+RETRY_FETCH escalated success; origin/main unchanged 35ef28db67bccc3b88ab0f242fafdbdc1b9c6113
+## dev
+?? docs/verification/20261129-P0-v3-gui/
+* dev                             ddc116f docs: rebase development plan on teammate Arena V3 and December 6 freeze
+  feature/p0-baseline             19450f9 docs: verify P0 reproducible baseline and record evidence
+  main                            35ef28d [origin/main] Add files via upload
+  prototype/multiplayer-20261105  1773a44 [origin/prototype/multiplayer-20261105] Archive multiplayer prototype with disconnect tests and usage docs
+  review/teammate-update-20261129 ddc116f docs: rebase development plan on teammate Arena V3 and December 6 freeze
+35ef28db67bccc3b88ab0f242fafdbdc1b9c6113
+ddc116f docs: rebase development plan on teammate Arena V3 and December 6 freeze
+8a8864e chore: import teammate November 22 prototypes for review
+35ef28d Add files via upload
+ab29194 Add files via upload
+19450f9 docs: verify P0 reproducible baseline and record evidence
+f063ef4 docs: record staged development plan before P0
+SOURCE_DIFF_EXIT 0
+java version "25.0.2" 2026-01-20 LTS
+Java(TM) SE Runtime Environment (build 25.0.2+10-LTS-69)
+Java HotSpot(TM) 64-Bit Server VM (build 25.0.2+10-LTS-69, mixed mode, sharing)
