@@ -12,11 +12,14 @@
 .\build.cmd       # 只編譯正式 Arena
 .\run-client.cmd  # 開啟大廳；兩個玩家就執行兩次
 .\test.cmd        # 只測 Arena，與舊原型分開
+.\test.cmd -Gui   # 再加兩個真實 Swing 視窗／TCP 的自動測試，會自行關閉
 ```
 
 同機操作：第一個大廳輸入名字，選「建立房間」，預設埠 5277；第二個選「加入房間」，填自己的名字、房主位址 `127.0.0.1`、5277。大廳已內建正式 Server，無需先另開 Server。
 
-需要專用 Server 時才執行 ` .\run-server.cmd -Port 5278`，兩個 Client 都從大廳「加入房間」填該埠。不同電腦填 Server 所在電腦的區網 IP；實體雙機驗收仍須實測，不以 loopback 代替。
+需要專用 Server 時才執行 `.\run-server.cmd -Port 5278`，兩個 Client 都從大廳「加入房間」填該埠。不同電腦填 Server 所在電腦的區網 IP；實體雙機驗收仍須實測，不以 loopback 代替。
+
+完整測試含正式 5／8／12 秒的期限檢查，約需 40 秒；GUI 測試另花數秒。測試用合成慢送端／元件動作與真實人手操作分開記。五 Client 同機持續運作工具：`powershell -File scripts/soak.ps1 -Seconds 600`，結果仍不代表實體雙機。
 
 滑鼠瞄準、方向鍵轉向，按住空白消耗長度加速，Q/W/E 使用對應技能；右上角可開啟「食物與技能」。死亡可再玩，只重生本人；離開後重新加入是新連線／id。房主離開會關閉房間並中斷其他玩家，畫面會先提醒。
 
@@ -31,6 +34,9 @@ P4 已修正 P0 的遊戲區輸入法攔截：棋盤不接收組字，文字欄�
 | ArenaServer、ArenaClient | TCP 接入、收送、排程與資源關閉 |
 | ArenaWorld | 世界移動、碰撞、食物、技能與重生 |
 | FrameState、ArenaWire | 不可變快照、VERSION 2 二進位編碼／解碼 |
+| SocketReadDeadline | 整份握手／命令／快照讀取期限 |
+| PlayerState、AliveState、EliminatedState | Server 端個人存活／死亡的具體 State 委派 |
+| ArenaModel、ArenaSnapshotListener | EDT 共同快照 Subject／Listener |
 | SnakeArena | 大廳與房間協調、背景連線與 EDT 更新 |
 | LobbyPanel、MatchPanel | 大廳、對戰版面與個人結果 |
 | ArenaView、ArenaPoster、FoodGuide、Theme | 地圖／控制、封面、技能說明與共用樣式 |
@@ -56,3 +62,5 @@ P1 是從組員三個檔案抽出原有 12 類別，保留 package arena 與現�
 [P0 GUI](docs/verification/20261129-P0-v3-gui/README.md) 保存真實大廳／兩 Client、20 張截圖與清理證據；[P1](docs/verification/20261130-P1/README.md) 保存拆檔比對、入口與協定測試。不要覆寫歷史證據，重新驗證使用新的日期／時間目錄。
 
 遠端 [warren1008/OOP-final-report](https://github.com/warren1008/OOP-final-report)；開始工作先 fetch、看 status／差異，保留組員新增內容。本機階段成果可提交並整合 dev；push、PR 或遠端合併仍須另詢問。本次不自動推送。
+
+五項必繳、雙機待驗單與展示／QA 見 [交付與外部驗收](docs/交付與外部驗收.md)。已核對並提交後，可用 `powershell -File scripts/package.ps1` 從該提交建立展示候選 ZIP 與 SHA-256；封版仍須外部驗收及組員簽核。

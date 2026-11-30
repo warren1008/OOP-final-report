@@ -39,6 +39,13 @@ final class GuiLifecycleTests {
             try {ImageIO.write(image,"png",output.toFile());}catch(Exception e){throw new AssertionError(e);}return null;
         });
     }
+    static JButton button(Container root,String label) {
+        for(Component child:root.getComponents()) {
+            if(child instanceof JButton b && b.getText().equals(label))return b;
+            if(child instanceof Container c){JButton found=button(c,label);if(found!=null)return found;}
+        }
+        return null;
+    }
     static void cleanup(SnakeArena arena) {
         if(arena==null)return;
         ui(()->{try {
@@ -57,7 +64,7 @@ final class GuiLifecycleTests {
             await(()->ui(()->client(host)!=null&&client(host).frame()!=null),"live host lobby creates room");
             guest=ui(SnakeArena::new);final SnakeArena visitor=guest;
             ui(()->{form(visitor,"GUI-Guest",port,false);return null;});
-            await(()->ui(()->client(visitor)!=null&&client(visitor).frame()!=null&&client(visitor).frame().snakes().size()==2),"two live standard lobbies share TCP room");
+            await(()->ui(()->client(visitor)!=null&&get(visitor,"previous") instanceof FrameState f&&f.snakes().size()==2),"two live standard lobbies display shared TCP room");
             capture(host,output.resolve("host-two-players.png"));capture(visitor,output.resolve("guest-two-players.png"));
             ArenaClient guestClient=ui(()->client(visitor));
             ui(()->{ObserverTests.key(view(visitor),KeyEvent.VK_SPACE,false);return null;});
@@ -68,6 +75,13 @@ final class GuiLifecycleTests {
             ui(()->{ArenaView v=view(visitor);for(FocusListener listener:v.getFocusListeners())listener.focusLost(new FocusEvent(v,FocusEvent.FOCUS_LOST));return null;});
             await(()->guestClient.frame().snakes().stream().anyMatch(s->s.id()==guestClient.id()&&!s.boosting()),"live focus callback sends BOOST_OFF through TCP");
             check(ui(()->((ArenaModel)get(panel(visitor),"model")).listenerCount())==3,"real connected room has three subscriptions");
+            ui(()->{button(panel(visitor),"離開房間").doClick();return null;});
+            await(()->ui(()->get(host,"previous") instanceof FrameState f&&f.snakes().size()==1),"GUI leave reaches host before reconnect");
+            check(ui(()->client(visitor)==null&&((ArenaModel)get(panel(visitor),"model")).listenerCount()==0),"GUI leave clears room and observers without closing window");
+            ui(()->{form(visitor,"GUI-Guest",port,false);return null;});
+            await(()->ui(()->client(visitor)!=null&&get(visitor,"previous") instanceof FrameState f&&f.snakes().size()==2),"GUI reconnect displays shared room");
+            check(ui(()->client(visitor).id()!=guestClient.id()&&((ArenaModel)get(panel(visitor),"model")).listenerCount()==3),"GUI reconnect has new identity and exactly three fresh subscriptions");
+            capture(visitor,output.resolve("guest-reconnected.png"));
             ui(()->{window(visitor).dispatchEvent(new WindowEvent(window(visitor),WindowEvent.WINDOW_CLOSING));return null;});
             await(()->ui(()->get(host,"previous") instanceof FrameState f && f.snakes().size()==1),"guest close reaches host's displayed snapshot before closing host");
             check(ui(()->!window(visitor).isDisplayable()&&((ArenaModel)get(panel(visitor),"model")).listenerCount()==0),"guest close disposes and unsubscribes");
