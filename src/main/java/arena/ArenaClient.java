@@ -53,11 +53,13 @@ public final class ArenaClient implements AutoCloseable {
             socket.setTcpNoDelay(true);
             socket.setSoTimeout(5000);
             var out = new DataOutputStream(new BufferedOutputStream(socket.getOutputStream()));
-            var in = new DataInputStream(new BufferedInputStream(socket.getInputStream()));
+            var deadline = new SocketReadDeadline(socket);
+            var in = new DataInputStream(new BufferedInputStream(deadline));
             out.writeInt(ArenaWire.MAGIC);
             out.writeShort(ArenaWire.VERSION);
             out.writeUTF(playerName);
             out.flush();
+            deadline.begin(5000);
             int status = in.readUnsignedByte();
             switch (status) {
                 case ArenaWire.JOINED -> id = in.readInt();
@@ -68,7 +70,7 @@ public final class ArenaClient implements AutoCloseable {
             socket.setSoTimeout(8000);
             lastSend = System.nanoTime();
             sender.scheduleWithFixedDelay(() -> send(out), 0, 40, TimeUnit.MILLISECONDS);
-            ArenaWire.daemon("arena-snapshots", () -> receive(in)).start();
+            ArenaWire.daemon("arena-snapshots", () -> receive(in, deadline)).start();
         } catch (SocketTimeoutException | EOFException ex) {
             close();
             throw new IOException("房間沒有回應，請確認房主已開始遊戲。", ex);
@@ -131,9 +133,14 @@ public final class ArenaClient implements AutoCloseable {
         }
     }
 
-    private void receive(DataInputStream in) {
+    private void receive(DataInputStream in, SocketReadDeadline deadline) {
         try {
-            while (!closed) latest = ArenaWire.readFrame(in);
+            while (!closed) {
+                deadline.begin(8000);
+                FrameState next = ArenaWire.readFrame(in);
+                if (latest != null && next.tick() < latest.tick()) throw new IOException("過期的房間狀態。");
+                latest = next;
+            }
         } catch (SocketTimeoutException ex) {
             terminate("房主連線逾時，請重新加入房間。");
         } catch (IOException ex) {

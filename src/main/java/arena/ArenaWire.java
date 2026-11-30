@@ -123,19 +123,24 @@ final class ArenaWire {
 
     static FrameState readFrame(DataInputStream in) throws IOException {
         long tick = in.readLong();
+        if (tick < 0) throw invalidFrame();
         double radius = finite(in);
         if (radius <= 0) throw invalidFrame();
         int players = count(in, FrameState.MAX_PLAYERS);
         var snakes = new ArrayList<FrameState.Snake>(players);
+        var seenIds = new java.util.HashSet<Integer>();
         for (int p = 0; p < players; p++) {
             int id = in.readInt();
+            if (id <= 0 || !seenIds.add(id)) throw invalidFrame();
             String name = in.readUTF();
             if (!validName(name)) throw invalidFrame();
             int color = in.readInt();
+            if (color < 0 || color >= FrameState.MAX_PLAYERS) throw invalidFrame();
             boolean alive = in.readBoolean();
             double angle = finite(in);
             int length = count(in, 100_000);
             int points = count(in, 100_000);
+            if (points != length) throw invalidFrame();
             var body = new ArrayList<FrameState.Point>(points);
             for (int i = 0; i < points; i++) {
                 body.add(new FrameState.Point(finite(in), finite(in)));
@@ -149,18 +154,27 @@ final class ArenaWire {
                         && skill != FrameState.Kind.THIEF) throw invalidFrame();
                 skills.add(skill);
             }
+            long ghostUntilTick = in.readLong();
+            if (ghostUntilTick < 0) throw invalidFrame();
             snakes.add(new FrameState.Snake(id, name, color, alive, angle, length, body,
-                    skills, in.readLong(), in.readBoolean()));
+                    skills, ghostUntilTick, in.readBoolean()));
         }
         int items = count(in, 20_000);
         var food = new ArrayList<FrameState.Pellet>(items);
         for (int i = 0; i < items; i++) {
-            food.add(new FrameState.Pellet(finite(in), finite(in), in.readInt(), kind(in)));
+            double x = finite(in), y = finite(in);
+            int color = in.readInt();
+            if (color < 0 || color >= FrameState.MAX_PLAYERS) throw invalidFrame();
+            food.add(new FrameState.Pellet(x, y, color, kind(in)));
         }
         int armed = count(in, 20_000);
         var bombs = new ArrayList<FrameState.Bomb>(armed);
         for (int i = 0; i < armed; i++) {
-            bombs.add(new FrameState.Bomb(in.readInt(), finite(in), finite(in), in.readLong()));
+            int owner = in.readInt();
+            double x = finite(in), y = finite(in);
+            long explodeTick = in.readLong();
+            if (!seenIds.contains(owner) || explodeTick < 0) throw invalidFrame();
+            bombs.add(new FrameState.Bomb(owner, x, y, explodeTick));
         }
         return new FrameState(tick, radius, snakes, food, bombs);
     }

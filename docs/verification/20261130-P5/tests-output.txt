@@ -1,0 +1,16 @@
+BUILD arena; JDK C:\Program Files\Java\jdk-25.0.2; --release 17; 18 production files
+CLASSPATH C:\Users\User\Desktop\貪吃蛇\OOP-final-report\build\arena\runs\20261130-234959-319-4c52a01d\classes
+START Arena V3 2026-11-30T23:50:03.205259500+08:00
+PASS P1 protocol: golden bytes, immutable snapshots, UTF, boundaries, malformed fields and action bounds
+PASS P1 TCP: version/magic/name rejection, 5+1 clients, boost, EOF, fragmented and coalesced commands, cleanup
+PASS P2 world: deterministic movement/contact, meals, boost, ghost/thief/bomb, inventory and lifecycle scenarios
+PASS P3 State: concrete transitions, inactive behavior, delegation and three personal lifecycles (not shared matches)
+PASS P4 Observer/EDT: actual board+rank, remove/reset/reconnect/close and Swing input bindings/focus cleanup; no physical key-hold claim
+TIMING server whole handshake 5001ms
+TIMING server whole command 12001ms
+TIMING client whole handshake 5003ms
+TIMING client whole frame 8008ms
+PASS P5 integration: malformed states, queue overflow, RST, slow reader, formal 5/8/12-second total deadlines
+PASS P4 live Swing: two standard form actions, TCP hold/focus-release, actual close events and observer cleanup; screenshots=C:\Users\User\Desktop\貪吃蛇\OOP-final-report\docs\verification\20261130-P5\gui
+RESULT Arena: 374 checks passed; prototype tests are separate.
+END 2026-11-30T23:50:41.835739900+08:00

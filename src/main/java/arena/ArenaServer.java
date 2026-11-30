@@ -125,8 +125,10 @@ public final class ArenaServer implements AutoCloseable {
             try {
                 socket.setTcpNoDelay(true);
                 socket.setSoTimeout(5000);
-                var in = new DataInputStream(new BufferedInputStream(socket.getInputStream()));
+                var deadline = new SocketReadDeadline(socket);
+                var in = new DataInputStream(new BufferedInputStream(deadline));
                 var out = new DataOutputStream(socket.getOutputStream());
+                deadline.begin(5000);
                 if (in.readInt() != ArenaWire.MAGIC || in.readUnsignedShort() != ArenaWire.VERSION) {
                     out.writeByte(ArenaWire.INCOMPATIBLE);
                     return;
@@ -151,6 +153,7 @@ public final class ArenaServer implements AutoCloseable {
                 joined = true;
                 ArenaWire.daemon("arena-player-writer", () -> write(out)).start();
                 while (!closed) {
+                    deadline.begin(12_000);
                     switch (in.readUnsignedByte()) {
                         case ArenaWire.STEER -> {
                             double requested = in.readDouble();
