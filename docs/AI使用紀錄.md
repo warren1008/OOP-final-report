@@ -1,5 +1,9 @@
 # AI 使用紀錄
 
+## 2026-12-01：玩家友善操作指南
+
+依使用者要求改寫根目錄「開始使用.txt」，先引導同機雙視窗，再列雙機、鍵鼠／技能、死亡與退出及常見問題；README 加入口。已核對 LobbyPanel／FoodGuide／SnakeArena 的按鈕字串、預設 5277 與現有規則，未改程式或玩法。只做文件差異／連結核對，不重跑既有程式測試；雙機仍待外部。原展示候選保留，文件本機提交後另產生包含新指南的候選包，不推送。
+
 ## 2026-12-01：P7 乾淨副本通過，展示候選待外部簽核
 
 候選 8e923ca 從 Git archive 匯出到全新無 .git／舊 build 的目錄，18 份 Java 內容與候選一致（只正規化 Git archive 的 CRLF），完整 test.cmd -Gui **383 checks** 通過，含真實 GUI 離開／重新加入、新 id／三個新訂閱；無遺留 Java。所有正式 class major=61；runtime 仍 JDK 25.0.2。P0 封存 39 份證據在 archive 中雜湊全數保留。[P7 詳細結果與前置核對修正](verification/20261201-P7/README.md)。
