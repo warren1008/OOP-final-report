@@ -45,6 +45,6 @@ powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\build.ps1 -Test -Gui -
 
 ## 保存與待辦
 
-source-sha256.json 保存本次 20 份正式來源雜湊；environment.json 保存環境與起始版本；final-cleanup.txt 保存最終自動測試後程序／listener。最後觀察到的 Java PID 35780 是 VS Code Java language server，核對後保留；本輪測試 JVM 為 0，沒有誤關編輯器。證據檔雜湊見 evidence-sha256.json（不含自身）。原始日誌／截圖按輪次分開，沒有用修正後圖片覆寫原先問題。
+source-sha256.json 保存測試當下 20 份正式來源的原始位元組雜湊；Git checkout 會依 Windows 設定轉換 Java 換行，PlayerMarker／TeachingPanel 原測試檔為 LF，轉成 CRLF 不影響內容。另以 source-text-sha256.json 保存只將 CRLF 正規化為 LF 的來源雜湊，供工作目錄／Git archive 對照，不把換行差異當成程式差異。environment.json 保存環境與起始版本；final-cleanup.txt 保存最終自動測試後程序／listener。最後觀察到的 Java PID 35780 是 VS Code Java language server，核對後保留；本輪測試 JVM 為 0，沒有誤關編輯器。證據檔雜湊見 evidence-sha256.json（不含自身）；.gitattributes 對本證據目錄停用文字轉換，讓原始日誌／截圖與證據雜湊在 checkout／archive 後保持一致。各輪分開保存，沒有用修正後圖片覆寫原先問題。
 
 實體雙機、真實拔線、原生 JDK 17 runtime、實體長按／切窗、人工色覺辨識與個人理解／簽核仍待外部。老師是否接受相對期中提案的自由重生、個人 State、二進位協定仍需人工確認。遠端推送另依使用者授權，本輪未自動推送。
