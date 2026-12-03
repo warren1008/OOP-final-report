@@ -66,6 +66,21 @@ final class GuiLifecycleTests {
             ui(()->{form(visitor,"GUI-Guest",port,false);return null;});
             await(()->ui(()->client(visitor)!=null&&get(visitor,"previous") instanceof FrameState f&&f.snakes().size()==2),"two live standard lobbies display shared TCP room");
             capture(host,output.resolve("host-two-players.png"));capture(visitor,output.resolve("guest-two-players.png"));
+            ui(()->{button(window(visitor).getContentPane(),"教學觀測").doClick();return null;});
+            check(ui(()->((ArenaModel)get(panel(visitor),"model")).listenerCount()==4
+                    &&((Timer)get(get(panel(visitor),"teaching"),"clock")).isRunning()),"live teaching toggle adds fourth Observer and starts visible clock");
+            capture(visitor,output.resolve("guest-teaching.png"));
+            try(ArenaClient extraA=new ArenaClient("127.0.0.1",port,"同名玩家");
+                ArenaClient extraB=new ArenaClient("127.0.0.1",port,"同名玩家");
+                ArenaClient extraC=new ArenaClient("127.0.0.1",port,"中文名字測試中文名字測試中文名字測試甲乙")) {
+                await(()->ui(()->get(visitor,"previous") instanceof FrameState f&&f.snakes().size()==5),"five real TCP players reach displayed snapshot, including duplicate names");
+                ui(()->{window(visitor).setSize(830,540);return null;});
+                capture(visitor,output.resolve("guest-teaching-small-five.png"));
+            }
+            await(()->ui(()->get(visitor,"previous") instanceof FrameState f&&f.snakes().size()==2),"temporary identity/size clients release their room slots");
+            ui(()->{window(visitor).setSize(1140,720);button(window(visitor).getContentPane(),"收起觀測").doClick();return null;});
+            check(ui(()->((ArenaModel)get(panel(visitor),"model")).listenerCount()==3
+                    &&!((Timer)get(get(panel(visitor),"teaching"),"clock")).isRunning()),"live hide returns to three observers and stops clock");
             ArenaClient guestClient=ui(()->client(visitor));
             ui(()->{ObserverTests.key(view(visitor),KeyEvent.VK_SPACE,false);return null;});
             await(()->guestClient.frame().snakes().stream().anyMatch(s->s.id()==guestClient.id()&&s.boosting()),"live GUI binding sends held BOOST_ON through TCP");

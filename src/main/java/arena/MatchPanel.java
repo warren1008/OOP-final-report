@@ -11,6 +11,8 @@ import javax.swing.border.EmptyBorder;
 
 final class MatchPanel extends JPanel implements ArenaSnapshotListener, AutoCloseable {
     private final ArenaModel model = new ArenaModel();
+    private final TeachingPanel teaching = new TeachingPanel(model::listenerCount);
+    private ArenaModel.Subscription teachingSubscription;
     private final List<ArenaModel.Subscription> subscriptions = new java.util.ArrayList<>();
     private final ArenaView view;
     private final SkillBar skillBar = new SkillBar();
@@ -23,6 +25,7 @@ final class MatchPanel extends JPanel implements ArenaSnapshotListener, AutoClos
     private final Theme.Button leaveOverlay=new Theme.Button("返回大廳",false);
     private final Theme.Button roomInfo=new Theme.Button("房間資訊",false);
     private boolean disconnected;
+    private boolean opened;
 
     MatchPanel(DoubleConsumer steer, java.util.function.Consumer<Boolean> boost,
                java.util.function.IntConsumer skill, Runnable restart, Runnable room, Runnable leave) {
@@ -61,8 +64,10 @@ final class MatchPanel extends JPanel implements ArenaSnapshotListener, AutoClos
         actions.add(retry); actions.add(leaveOverlay);
         row.gridy++; row.insets=new Insets(0,0,0,0); box.add(actions,row); shade.add(box);
         field.add(shade); field.add(view);
+        JPanel boardColumn=Theme.clear(new BorderLayout(0,8));
+        boardColumn.add(teaching,BorderLayout.NORTH); boardColumn.add(field,BorderLayout.CENTER);
         JPanel stage=Theme.clear(new BorderLayout(14,0));
-        stage.add(field,BorderLayout.CENTER); stage.add(scores,BorderLayout.EAST);
+        stage.add(boardColumn,BorderLayout.CENTER); stage.add(scores,BorderLayout.EAST);
         add(stage,BorderLayout.CENTER);
         JPanel toolbar=Theme.clear(new BorderLayout(8,0));
         toolbar.add(skillBar,BorderLayout.WEST);
@@ -79,10 +84,22 @@ final class MatchPanel extends JPanel implements ArenaSnapshotListener, AutoClos
     void focusField() { if (view.isShowing() && !shade.isVisible()) view.requestFocusInWindow(); }
     void open(boolean hosting,int port) {
         reset();
+        opened=true;
         subscriptions.add(model.subscribe(view));
         subscriptions.add(model.subscribe(scores));
         subscriptions.add(model.subscribe(this));
         roomLabel.setText((hosting ? "房主" : "已加入房間")+" · "+port);
+    }
+    boolean isTeachingVisible() { return teaching.isVisible(); }
+    void setTeachingVisible(boolean visible) {
+        boolean old=teaching.isVisible();
+        teaching.setVisible(visible);
+        if(visible && opened && teachingSubscription==null) teachingSubscription=model.subscribe(teaching);
+        if(!visible && teachingSubscription!=null) { teachingSubscription.close(); teachingSubscription=null; }
+        if(!visible) teaching.clear();
+        teaching.refreshAge(); teaching.visibilityChanged();
+        firePropertyChange("teachingVisible",old,visible);
+        revalidate(); repaint(); focusField();
     }
     void update(FrameState frame,int id) {
         if(disconnected) return;
@@ -103,15 +120,21 @@ final class MatchPanel extends JPanel implements ArenaSnapshotListener, AutoClos
         }
     }
     void lost(String reason) {
+        boolean observed=teaching.isVisible();
         reset(); disconnected=true;
+        teaching.disconnected();
+        if(observed) setTeachingVisible(true);
         resultTitle.setFont(Theme.font(24,true)); resultTitle.setText("連線已中斷");
         resultText.setText(reason); retry.setVisible(false); shade.setVisible(true); roomInfo.setEnabled(false);
         roomLabel.setText("●  已離線"); leaveOverlay.requestFocusInWindow();
     }
     void reset() {
+        opened=false;
+        setTeachingVisible(false);
         model.publish(null,-1);
         for (ArenaModel.Subscription subscription : subscriptions) subscription.close();
         subscriptions.clear();
+        teaching.clear();
         view.reset(); scores.update(null,-1); skillBar.update(List.of(), false); disconnected=false;
         roomInfo.setEnabled(true); shade.setVisible(false);
     }
@@ -191,23 +214,24 @@ final class MatchPanel extends JPanel implements ArenaSnapshotListener, AutoClos
             g.setColor(Theme.PAPER); g.fillRoundRect(0,0,w-1,h-1,20,20);
             g.setColor(Theme.LINE); g.drawRoundRect(0,0,w-1,h-1,20,20);
             FrameState.Snake me=frame==null ? null : frame.snakes().stream().filter(s->s.id()==myId).findFirst().orElse(null);
-            boolean compact=h<445;
-            int scoreHeight=compact ? 63 : 90;
+            boolean compact=h<490;
+            int scoreHeight=compact ? 46 : 90;
             g.setColor(Theme.INK); g.fillRoundRect(10,10,w-20,scoreHeight,15,15);
             Shape old=g.getClip(); g.clip(new RoundRectangle2D.Double(10,10,w-20,scoreHeight,15,15));
             g.setColor(new Color(255,255,255,22));
             for(int r:new int[]{22,37,52,67}) g.drawOval(w-35-r,75-r,2*r,2*r);
             g.setClip(old);
             g.setFont(Theme.font(13,true)); g.setColor(new Color(0xC8DECB)); g.drawString("我的長度",23,compact ? 29 : 35);
-            g.setColor(Color.WHITE); g.setFont(Theme.latin(compact ? 30 : 44,true));
+            g.setColor(Color.WHITE); g.setFont(Theme.latin(compact ? 28 : 44,true));
             String length=me==null ? "—" : Integer.toString(me.length());
-            g.drawString(length,22,scoreHeight-9); int scoreWidth=g.getFontMetrics().stringWidth(length);
-            g.setColor(Theme.GOLD); g.setFont(Theme.font(14,true)); g.drawString("節",30+scoreWidth,scoreHeight-10);
-            int titleY=scoreHeight+43;
+            int scoreX=compact ? 119 : 22;
+            g.drawString(length,scoreX,scoreHeight-9); int scoreWidth=g.getFontMetrics().stringWidth(length);
+            g.setColor(Theme.GOLD); g.setFont(Theme.font(14,true)); g.drawString("節",scoreX+8+scoreWidth,scoreHeight-10);
+            int titleY=scoreHeight+(compact ? 31 : 43);
             g.setColor(Theme.INK); g.setFont(Theme.font(19,true)); g.drawString("長度排行榜",16,titleY);
             String live=(frame==null ? 0 : frame.snakes().size())+" / 5";
             g.setFont(Theme.latin(14,true)); g.setColor(Theme.MUTED); g.drawString(live,w-16-g.getFontMetrics().stringWidth(live),titleY-1);
-            int y=titleY+12, rh=Math.min(36,Math.max(25,(h-268)/5));
+            int y=titleY+12, rh=compact ? Math.min(30,Math.max(21,(h-235)/5)) : 36;
             for (int i=0;i<ranks.size();i++) {
                 FrameState.Snake s=ranks.get(i); int mid=y+rh/2;
                 if(s.id()==myId) { g.setColor(Theme.SOFT); g.fillRoundRect(9,y,w-18,rh-2,10,10); }
@@ -215,17 +239,18 @@ final class MatchPanel extends JPanel implements ArenaSnapshotListener, AutoClos
                 g.setColor(Theme.snake(s.colorIndex())); g.fillOval(39,mid-8,17,17);
                 g.setColor(Color.WHITE); g.fillOval(46,mid-7,7,7); g.fillOval(50,mid-1,7,7);
                 g.setColor(Theme.INK); g.fillOval(49,mid-5,3,3); g.fillOval(53,mid+1,3,3);
-                g.setFont(Theme.font(14,s.id()==myId)); g.drawString(Theme.fit(s.name(),g.getFontMetrics(),w-131),65,mid+5);
+                g.setFont(Theme.font(compact ? 13 : 14,s.id()==myId)); g.drawString(Theme.fit(PlayerMarker.name(s),g.getFontMetrics(),w-131),65,mid+5);
                 String number=Integer.toString(s.length()); g.setFont(Theme.latin(16,true));
                 g.drawString(number,w-20-g.getFontMetrics().stringWidth(number),mid+6); y+=rh;
             }
             if(ranks.isEmpty()) { g.setFont(Theme.font(13,false)); g.setColor(Theme.MUTED); g.drawString("等待玩家入場",17,y+18); }
-            int divider=Math.max(189,y+14);
+            int divider=Math.max(compact ? 142 : 189,y+10);
             g.setColor(Theme.LINE); g.drawLine(16,divider,w-16,divider);
             g.setColor(Theme.INK); g.setFont(Theme.font(16,true)); g.drawString("場地雷達",16,divider+27);
             g.setColor(Theme.MUTED); g.setFont(Theme.font(11,false));
             g.drawString("雙圈為你的位置",w-16-g.getFontMetrics().stringWidth("雙圈為你的位置"),divider+26);
-            double top=divider+38, size=Math.min(Math.min(w-48,h-top-14),175);
+            g.drawString("編號對照地圖與排行榜",16,divider+43);
+            double top=divider+46, size=Math.min(Math.min(w-48,h-top-14),175);
             if(size>30) radar(g,w/2.0,top+(h-top-8)/2.0,size/2.0);
             g.dispose();
         }
@@ -236,12 +261,41 @@ final class MatchPanel extends JPanel implements ArenaSnapshotListener, AutoClos
             for(double f:new double[]{.36,.69,1.0}) g.draw(new Ellipse2D.Double(cx-r*f,cy-r*f,2*r*f,2*r*f));
             g.draw(new Line2D.Double(cx-r,cy,cx+r,cy)); g.draw(new Line2D.Double(cx,cy-r,cx,cy+r));
             if(frame==null) return;
-            for(FrameState.Snake s:frame.snakes()) {
-                if(!s.alive() || s.body().isEmpty()) continue;
+            List<FrameState.Snake> visible=frame.snakes().stream().filter(s->s.alive()&&!s.body().isEmpty()).toList();
+            for(FrameState.Snake s:visible) {
                 FrameState.Point head=s.body().get(0);
                 double x=cx+r*head.x()/frame.radius(),y=cy+r*head.y()/frame.radius();
                 if(s.id()==myId) { g.setColor(Theme.INK); g.draw(new Ellipse2D.Double(x-6,y-6,12,12)); }
                 g.setColor(Theme.snake(s.colorIndex())); g.fill(new Ellipse2D.Double(x-3.5,y-3.5,7,7));
+            }
+            List<Rectangle2D> occupied=new java.util.ArrayList<>();
+            for(FrameState.Snake s:visible) {
+                FrameState.Point head=s.body().get(0);
+                double x=cx+r*head.x()/frame.radius(),y=cy+r*head.y()/frame.radius();
+                String label=PlayerMarker.label(s);
+                g.setFont(Theme.latin(11,true));
+                double width=g.getFontMetrics().stringWidth(label)+6;
+                Rectangle2D best=null; double bestCost=Double.POSITIVE_INFINITY;
+                for(double[] offset:new double[][]{{8,-17},{-width-8,-17},{8,6},{-width-8,6},{-width/2,-28},{-width/2,17},{18,-7},{-width-18,-7}}) {
+                    double lx=Math.max(cx-r,Math.min(cx+r-width,x+offset[0]));
+                    double ly=Math.max(cy-r,Math.min(cy+r-15,y+offset[1]));
+                    Rectangle2D box=new Rectangle2D.Double(lx,ly,width,15);
+                    double cost=0;
+                    for(Rectangle2D used:occupied) {
+                        Rectangle2D overlap=box.createIntersection(new Rectangle2D.Double(used.getX()-2,used.getY()-2,used.getWidth()+4,used.getHeight()+4));
+                        if(!overlap.isEmpty()) cost+=overlap.getWidth()*overlap.getHeight();
+                    }
+                    for(FrameState.Snake other:visible) {
+                        FrameState.Point p=other.body().get(0);
+                        if(box.intersects(cx+r*p.x()/frame.radius()-5,cy+r*p.y()/frame.radius()-5,10,10)) cost+=500;
+                    }
+                    if(cost<bestCost) { best=box; bestCost=cost; }
+                    if(cost==0) break;
+                }
+                occupied.add(best);
+                g.setColor(Theme.MUTED);g.draw(new Line2D.Double(x,y,best.getCenterX(),best.getCenterY()));
+                g.setColor(Theme.PAPER);g.fill(best);
+                g.setColor(Theme.INK);g.drawString(label,(float)best.getX()+3,(float)best.getY()+11);
             }
         }
     }

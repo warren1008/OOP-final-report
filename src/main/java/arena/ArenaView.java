@@ -548,7 +548,7 @@ final class ArenaView extends JPanel implements ArenaSnapshotListener {
         label.setFont(NAME_FONT);
         FontMetrics fm = label.getFontMetrics();
         boolean ghost = snake.isGhostAt(current.tick());
-        String name = snake.name();
+        String name = PlayerMarker.name(snake);
         if (ghost) {
             long seconds = 1 + (snake.ghostUntilTick() - current.tick()) / FrameState.TICKS_PER_SECOND;
             name += " · 穿透 " + seconds + " 秒";

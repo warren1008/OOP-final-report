@@ -19,6 +19,7 @@ final class SnakeArena {
     private final CardLayout screens = new CardLayout();
     private final JPanel pages = new JPanel(screens);
     private final JLabel status = Theme.label("遊戲大廳",13,true,Theme.PAPER);
+    private final Theme.Button teachingToggle = new Theme.Button("教學觀測",false);
     private final LobbyPanel lobby = new LobbyPanel(this::connect);
     private final MatchPanel match = new MatchPanel(this::steer, this::boost, this::useSkill,
             this::respawn, this::roomDialog, this::leave);
@@ -54,6 +55,12 @@ final class SnakeArena {
         brand.add(title);
         bar.add(brand,BorderLayout.WEST);
         JPanel end=Theme.clear(new FlowLayout(FlowLayout.RIGHT,8,6));
+        teachingToggle.setEnabled(false);
+        teachingToggle.setFont(Theme.font(13,true));
+        teachingToggle.setToolTipText("連線後可展開 State、Observer 與資料更新的教學觀測。");
+        teachingToggle.addActionListener(e -> match.setTeachingVisible(!match.isTeachingVisible()));
+        match.addPropertyChangeListener("teachingVisible",e -> teachingToggle.setText(Boolean.TRUE.equals(e.getNewValue()) ? "收起觀測" : "教學觀測"));
+        end.add(teachingToggle);
         JButton guide = new JButton("食物與技能");
         guide.setFont(Theme.font(13,true));
         guide.setForeground(Theme.PAPER);
@@ -96,6 +103,7 @@ final class SnakeArena {
                     if(!window.isDisplayable()) { result.close(); return; }
                     room=result; previous=null;
                     match.open(hosting,port);
+                    teachingToggle.setEnabled(true);
                     status.setText("房間已連線"); screens.show(pages,"match"); match.focusField(); refresh.start();
                 } catch(ExecutionException ex) {
                     Throwable cause=ex.getCause();
@@ -146,6 +154,7 @@ final class SnakeArena {
     }
     private void closeRoom() {
         refresh.stop(); match.reset(); previous=null;
+        teachingToggle.setEnabled(false);
         if(room!=null) { room.close(); room=null; }
     }
     private void roomDialog() {

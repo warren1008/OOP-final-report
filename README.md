@@ -4,6 +4,8 @@
 
 正式來源為 `src/main/java/arena/`。以組員第三版為基礎整理；根目錄第二／三版資料夾與 `A1143349_previous/` 是歷史對照，不再平行修改，不會納入正式編譯。所有玩家應使用同一次更新的版本。
 
+2026-12-03 新增選用的「教學觀測」：連線後點右上角展開／收起，顯示伺服器快照中的存活／死亡、更新 Tick、實際訂閱數與最近觀測到的生命狀態變化。時間是距本面板上次收到畫面通知的間隔，不是 Ping。地圖、排行與雷達共用 `#玩家編號`；同連線重生不變，重新加入換新編號。這些顯示優化沿用既有玩法與 VERSION 2。
+
 2026-11-30 使用者確認：**5 人，第 6 人拒絕；自由重生、可中途加入；連續角度與滑鼠／方向鍵；長度排行榜。** 不新增全員準備、共同回合、獨立分數或共同勝者。特殊食物與技能先沿用第三版，依測試修錯。
 
 ## 編譯、啟動與測試
@@ -21,7 +23,7 @@
 
 需要專用 Server 時才執行 `.\run-server.cmd -Port 5278`，兩個 Client 都從大廳「加入房間」填該埠。不同電腦填 Server 所在電腦的區網 IP；實體雙機驗收仍須實測，不以 loopback 代替。
 
-目前核心 369 checks，加上 live Swing／重連共 383 checks；完整測試含正式 5／8／12 秒的期限檢查，約需 40 秒，GUI 另花數秒。測試用合成慢送端／元件動作與真實人手操作分開記。五 Client 同機持續運作工具：`powershell -File scripts/soak.ps1 -Seconds 600`，結果仍不代表實體雙機。
+目前核心 390 checks，加上 live Swing／重連／觀測共 408 checks；完整測試含正式 5／8／12 秒的期限檢查，約需 40 秒，GUI 另花數秒。測試用合成慢送端／元件動作與真實人手操作分開記。五 Client 同機持續運作工具：`powershell -File scripts/soak.ps1 -Seconds 600`，結果仍不代表實體雙機。
 
 滑鼠瞄準、方向鍵轉向，按住空白消耗長度加速，Q/W/E 使用對應技能；右上角可開啟「食物與技能」。死亡可再玩，只重生本人；離開後重新加入是新連線／id。房主離開會關閉房間並中斷其他玩家，畫面會先提醒。
 
@@ -39,6 +41,7 @@ P4 已修正 P0 的遊戲區輸入法攔截：棋盤不接收組字，文字欄�
 | SocketReadDeadline | 整份握手／命令／快照讀取期限 |
 | PlayerState、AliveState、EliminatedState | Server 端個人存活／死亡的具體 State 委派 |
 | ArenaModel、ArenaSnapshotListener | EDT 共同快照 Subject／Listener |
+| TeachingPanel、PlayerMarker | 選用的真實快照 Observer／通知間隔，以及三個畫面的共同玩家編號 |
 | SnakeArena | 大廳與房間協調、背景連線與 EDT 更新 |
 | LobbyPanel、MatchPanel | 大廳、對戰版面與個人結果 |
 | ArenaView、ArenaPoster、FoodGuide、Theme | 地圖／控制、封面、技能說明與共用樣式 |

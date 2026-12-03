@@ -1,0 +1,1 @@
+Started: 2026-12-03T20:32:15.5287051+08:00 Baseline: cef7ed257648f20811dd1f675e35c7c3f1347f41 Branch: feature/teaching-observation-20261203 Scope: teaching observer panel and player identity; no gameplay or wire changes
