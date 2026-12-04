@@ -16,4 +16,4 @@ GUI 為兩個正式 Swing 視窗和真實 TCP，按鍵用 Swing 綁定發送，�
 
 previews/ 為實際 Swing 說明與小視窗預覽；synthetic-long-result-small.png 為刻意組合的長文字排版測試，disconnect-small.png 是單獨面板排版，不能當作真實拔線。正式兩視窗／TCP 結果以 GUI 輸出為準。
 
-soak/ 為本輪五個正式本機 Client 十分鐘測試，反覆送出按住／放開並在結尾核對釋放；是本機 TCP，不是五個 GUI 或實體雙機。本輪持續 600056 ms、12558 次 pulse，五人共 391 次按住指令全部取得按住狀態回報；43 次重生請求不當成人工完成的生命循環。結尾確認五人全部放開，程序正常退出。soak-reviewed-core.json 確認 21 份規則／通訊核心 class 與最終檢查 build 完全一致。全新 ZIP 重測與來源比對後續補齊。原生 JDK 17、實體雙機／拔線、實體鍵盤長按與切窗、喇叭聽感及本人簽核等既有外部項目仍待驗。
+soak/ 為本輪五個正式本機 Client 十分鐘測試，反覆送出按住／放開並在結尾核對釋放；是本機 TCP，不是五個 GUI 或實體雙機。本輪持續 600056 ms、12558 次 pulse，五人共 391 次按住指令全部取得按住狀態回報；43 次重生請求不當成人工完成的生命循環。結尾確認五人全部放開，程序正常退出。soak-reviewed-core.json 確認 21 份規則／通訊核心 class 與最終檢查 build 完全一致。從 4a137f0 ZIP（AF687EDDF2D5C8CEDE0C89064EDD20D0028CCD23744AE28C30DA9FA37FEAB1BD）全新解壓到無 .git／舊 build 的副本，重新編譯完整 GUI／TCP 519 checks 通過。24 份正式來源與副本完全一致（clean-source.json），clean-gui/ 保存最終畫面，cleanup-final.json 確認本輪程序和預設埠清空；後續提交只補文件與證據。原生 JDK 17、實體雙機／拔線、實體鍵盤長按與切窗、喇叭聽感及本人簽核等既有外部項目仍待驗。
