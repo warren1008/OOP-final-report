@@ -1,0 +1,1 @@
+PASS copy previews: lobby validations, food guide, room info, long result, disconnect and small practice.

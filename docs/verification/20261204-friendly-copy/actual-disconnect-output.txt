@@ -1,0 +1,1 @@
+PASS actual TCP close reaches friendly disconnect screen.
