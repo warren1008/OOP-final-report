@@ -12,14 +12,14 @@ public record FrameState(long tick, double radius, List<Snake> snakes, List<Pell
 
     public enum Kind { NORMAL, MEGA_GROWTH, DIET_FOOD, BOMB, GHOST_POWER, THIEF, BOOST }
     public enum DeathCause {
-        WALL("撞到邊界"), SELF("撞到自己"), OTHER("撞到其他蛇"), BOMB("遭炸彈淘汰");
+        WALL("撞到邊界"), SELF("撞到自己"), OTHER("撞到其他蛇"), BOMB("被炸彈炸到了");
         private final String label;
         DeathCause(String label) { this.label=label; }
         public String label() { return label; }
     }
     public record LifeRecord(long elapsedTicks,int peakLength,int respawns,List<DeathCause> causes) {
         public LifeRecord { causes=List.copyOf(causes); }
-        public String reason() { return causes.isEmpty() ? "未記錄原因" : String.join("、",causes.stream().map(DeathCause::label).toList()); }
+        public String reason() { return causes.isEmpty() ? "這次沒收到出局原因" : String.join("、",causes.stream().map(DeathCause::label).toList()); }
     }
 
     public FrameState {

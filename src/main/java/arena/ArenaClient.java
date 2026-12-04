@@ -39,16 +39,16 @@ public final class ArenaClient implements AutoCloseable {
     public ArenaClient(String host, int port, String name) throws IOException {
         String playerName = name == null ? "" : name.strip();
         if (!ArenaWire.validName(playerName)) throw new IOException(ArenaWire.NAME_HINT);
-        if (host == null || host.isBlank()) throw new IOException("請輸入房主的 IP 位址或主機名稱。");
-        if (port < 1 || port > 65535) throw new IOException("連接埠必須介於 1 到 65535。");
+        if (host == null || host.isBlank()) throw new IOException("請填朋友給你的 IP。");
+        if (port < 1 || port > 65535) throw new IOException("連線埠請填 1 到 65535，不確定就用 5277。");
 
         try {
             try {
                 socket.connect(new InetSocketAddress(host.strip(), port), 5000);
             } catch (UnknownHostException ex) {
-                throw new IOException("找不到這個主機，請確認房主位址。", ex);
+                throw new IOException("找不到這個房主，請看看 IP 有沒有打錯。", ex);
             } catch (IOException ex) {
-                throw new IOException("無法連上房間，請確認房間位址與連接埠。", ex);
+                throw new IOException("連不上房間，請確認房主已開房、IP 和連線埠都填對了。", ex);
             }
             socket.setTcpNoDelay(true);
             socket.setSoTimeout(5000);
@@ -63,9 +63,9 @@ public final class ArenaClient implements AutoCloseable {
             int status = in.readUnsignedByte();
             switch (status) {
                 case ArenaWire.JOINED -> id = in.readInt();
-                case ArenaWire.ROOM_FULL -> throw new IOException("房間已滿，最多容納 5 位玩家。");
+                case ArenaWire.ROOM_FULL -> throw new IOException("房間已經有 5 人囉，等有人離開再試。");
                 case ArenaWire.BAD_NAME -> throw new IOException(ArenaWire.NAME_HINT);
-                default -> throw new IOException("遊戲版本不相容，請和房主使用同一版遊戲。");
+                default -> throw new IOException("你和房主的版本不一樣，請下載同一份遊戲再加入。");
             }
             socket.setSoTimeout(8000);
             lastSend = System.nanoTime();
@@ -73,7 +73,7 @@ public final class ArenaClient implements AutoCloseable {
             ArenaWire.daemon("arena-snapshots", () -> receive(in, deadline)).start();
         } catch (SocketTimeoutException | EOFException ex) {
             close();
-            throw new IOException("房間沒有回應，請確認房主已開始遊戲。", ex);
+            throw new IOException("房間一直沒有回應，請問問房主是不是已經開房。", ex);
         } catch (IOException ex) {
             close();
             throw ex;
@@ -105,7 +105,7 @@ public final class ArenaClient implements AutoCloseable {
     }
 
     private void enqueue(int action) {
-        if (!closed && !actions.add(action)) terminate("操作佇列已滿，請重新加入房間。");
+        if (!closed && !actions.add(action)) terminate("剛剛的操作來不及送出，請回大廳重新加入。");
     }
 
     private void send(DataOutputStream out) {
@@ -125,7 +125,7 @@ public final class ArenaClient implements AutoCloseable {
             out.flush();
             lastSend = now;
         } catch (IOException ex) {
-            terminate("與房主的連線已中斷。");
+            terminate("和房主斷線了，請回大廳重新加入。");
         }
     }
 
@@ -138,9 +138,9 @@ public final class ArenaClient implements AutoCloseable {
                 latest = next;
             }
         } catch (SocketTimeoutException ex) {
-            terminate("房主連線逾時，請重新加入房間。");
+            terminate("等太久沒收到房間回應，請回大廳重新加入。");
         } catch (IOException ex) {
-            terminate("與房主的連線已中斷。");
+            terminate("和房主斷線了，請回大廳重新加入。");
         }
     }
 

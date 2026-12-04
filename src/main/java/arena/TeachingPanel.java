@@ -35,12 +35,12 @@ final class TeachingPanel extends Theme.Card implements ArenaSnapshotListener {
         for (JLabel label : new JLabel[]{identity, phase, tick, subscribers, age, transition}) values.add(label);
         add(values, BorderLayout.CENTER);
         JPanel explanation = Theme.clear(new GridLayout(2, 1, 0, 2));
-        explanation.add(Theme.label("TCP 快照 → ArenaModel → 棋盤／排行／狀態／音效／觀測", 12, true, Theme.INK));
-        explanation.add(Theme.label("生命狀態依伺服器快照；通知間隔是畫面端時間，並非網路延遲。", 11, false, Theme.MUTED));
+        explanation.add(Theme.label("地圖、排行和音效都會跟著房間更新。", 12, true, Theme.INK));
+        explanation.add(Theme.label("這裡的時間是畫面多久沒更新，不是網速。", 11, false, Theme.MUTED));
         add(explanation, BorderLayout.SOUTH);
-        getAccessibleContext().setAccessibleName("即時教學觀測面板");
-        phase.setToolTipText("對照 Server 的 PlayerState；Client 顯示快照中的 alive，沒有直接讀取 Server 物件。");
-        age.setToolTipText("距離本面板上次收到 Observer 通知的時間，不是 Ping 或 TCP 往返時間。");
+        getAccessibleContext().setAccessibleName("目前的遊戲狀態");
+        phase.setToolTipText("顯示房間目前回報的狀態：正在玩，或已經出局。");
+        age.setToolTipText("這個畫面距離上次更新的時間，不是你和房主之間的連線速度。");
         clock.setCoalesce(true);
         addHierarchyListener(e -> syncClock());
         clear();
@@ -52,13 +52,13 @@ final class TeachingPanel extends Theme.Card implements ArenaSnapshotListener {
     @Override public void onSnapshot(FrameState frame, int id) {
         if (frame == null) { clear(); return; }
         FrameState.Snake me = frame.snakes().stream().filter(s -> s.id() == id).findFirst().orElse(null);
-        identity.setText(me == null ? "玩家：等待資料" : "玩家 " + PlayerMarker.name(me));
+        identity.setText(me == null ? "正在找你的資料…" : "玩家 " + PlayerMarker.name(me));
         identity.setToolTipText(me == null ? null : PlayerMarker.name(me));
-        phase.setText(me == null ? "生命狀態：等待資料" : me.alive() ? "存活 · AliveState" : "出局 · EliminatedState");
+        phase.setText(me == null ? "正在讀取遊戲狀態…" : me.alive() ? "正在玩" : "已經出局");
         tick.setText("更新 #" + frame.tick() + " · " + frame.snakes().size() + " 人");
         if (me != null) {
-            if (previousAlive == null) transition.setText("最近觀測：" + (me.alive() ? "存活" : "出局"));
-            else if (previousAlive != me.alive()) transition.setText(me.alive() ? "最近觀測：出局 → 重生" : "最近觀測：存活 → 出局");
+            if (previousAlive == null) transition.setText("最近動態：" + (me.alive() ? "正在玩" : "已經出局"));
+            else if (previousAlive != me.alive()) transition.setText(me.alive() ? "最近動態：再玩一次" : "最近動態：出局了");
             previousAlive = me.alive();
         }
         lastNotification = nanoTime.getAsLong();
@@ -68,26 +68,26 @@ final class TeachingPanel extends Theme.Card implements ArenaSnapshotListener {
     }
 
     void refreshAge() {
-        subscribers.setText("已訂閱元件：" + listenerCount.getAsInt());
-        age.setText(hasNotification ? "距通知 " + Math.max(0, (nanoTime.getAsLong() - lastNotification) / 1_000_000) + " ms" : "距通知：—");
+        subscribers.setText("更新項目：" + listenerCount.getAsInt());
+        age.setText(hasNotification ? Math.max(0, (nanoTime.getAsLong() - lastNotification) / 1_000_000) + " 毫秒前更新" : "還沒收到更新");
     }
 
     void clear() {
         clock.stop();
         hasNotification = false;
         previousAlive = null;
-        identity.setText("玩家：等待資料");
+        identity.setText("正在找你的資料…");
         identity.setToolTipText(null);
-        phase.setText("生命狀態：等待資料");
+        phase.setText("正在讀取遊戲狀態…");
         tick.setText("更新：—");
-        transition.setText("最近觀測：—");
+        transition.setText("最近動態：—");
         refreshAge();
     }
 
     void disconnected() {
         clear();
-        phase.setText("連線已中斷");
-        transition.setText("最近觀測：已離線");
+        phase.setText("連線中斷了");
+        transition.setText("最近動態：已離線");
     }
 
     void visibilityChanged() { syncClock(); }

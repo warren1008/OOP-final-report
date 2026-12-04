@@ -19,7 +19,7 @@ final class SnakeArena {
     private final CardLayout screens = new CardLayout();
     private final JPanel pages = new JPanel(screens);
     private final JLabel status = Theme.label("遊戲大廳",13,true,Theme.PAPER);
-    private final Theme.Button teachingToggle = new Theme.Button("教學觀測",false);
+    private final Theme.Button teachingToggle = new Theme.Button("遊戲狀態",false);
     private final GameAudio audio=new GameAudio();
     private final Theme.Button soundToggle=new Theme.Button("音效：關",false),practiceButton=new Theme.Button("練習場",false);
     private final LobbyPanel lobby = new LobbyPanel(this::connect);
@@ -60,15 +60,15 @@ final class SnakeArena {
         JPanel end=Theme.clear(new FlowLayout(FlowLayout.RIGHT,8,6));
         teachingToggle.setEnabled(false);
         teachingToggle.setFont(Theme.font(13,true));
-        teachingToggle.setToolTipText("連線後可展開 State、Observer 與資料更新的教學觀測。");
+        teachingToggle.setToolTipText("看看目前狀態，以及畫面上次更新的時間。");
         teachingToggle.addActionListener(e -> match.setTeachingVisible(!match.isTeachingVisible()));
-        match.addPropertyChangeListener("teachingVisible",e -> teachingToggle.setText(Boolean.TRUE.equals(e.getNewValue()) ? "收起觀測" : "教學觀測"));
+        match.addPropertyChangeListener("teachingVisible",e -> teachingToggle.setText(Boolean.TRUE.equals(e.getNewValue()) ? "收起狀態" : "遊戲狀態"));
         end.add(teachingToggle);
-        soundToggle.setFont(Theme.font(13,true));soundToggle.setToolTipText("可選提示音，預設關閉；無音效裝置時仍可遊玩。");
+        soundToggle.setFont(Theme.font(13,true));soundToggle.setToolTipText("想聽提示音就點一下，預設不會出聲。");
         soundToggle.addActionListener(e->{audio.setMuted(!audio.muted());refreshAudioButton();audio.cue(GameAudio.Cue.CLICK);match.focusField();});
         audio.onStatusChanged(this::refreshAudioButton);end.add(soundToggle);
         practiceButton.setFont(Theme.font(13,true));practiceButton.addActionListener(e->{
-            if(room!=null)return;audio.cue(GameAudio.Cue.CLICK);practiceButton.setEnabled(false);practice.open();screens.show(pages,"practice");status.setText("獨立練習");
+            if(room!=null)return;audio.cue(GameAudio.Cue.CLICK);practiceButton.setEnabled(false);practice.open();screens.show(pages,"practice");status.setText("練習中");
         });end.add(practiceButton);
         JButton guide = new JButton("食物與技能");
         guide.setFont(Theme.font(13,true));
@@ -114,14 +114,14 @@ final class SnakeArena {
                     room=result; previous=null;
                     match.open(hosting,port);
                     teachingToggle.setEnabled(true);
-                    status.setText("房間已連線"); screens.show(pages,"match"); match.focusField(); refresh.start();
+                    status.setText("正在對戰"); screens.show(pages,"match"); match.focusField(); refresh.start();
                 } catch(ExecutionException ex) {
                     practiceButton.setEnabled(true);
                     Throwable cause=ex.getCause();
-                    lobby.error(cause instanceof IOException ? cause.getMessage() : "連線失敗，請確認網路後再試。");
+                    lobby.error(cause instanceof IOException ? cause.getMessage() : "連不上房間，請確認網路後再試一次。");
                 } catch(InterruptedException ex) {
                     practiceButton.setEnabled(true);
-                    Thread.currentThread().interrupt(); lobby.error("連線已取消。");
+                    Thread.currentThread().interrupt(); lobby.error("這次沒有連上，想玩可以再試一次。");
                 }
             }
         }.execute();
@@ -164,9 +164,9 @@ final class SnakeArena {
     }
     private boolean confirmExit() {
         if(room==null || room.server()==null || previous==null || previous.snakes().size()<2) return true;
-        return JOptionPane.showOptionDialog(window,"離開後，房內其他玩家也會中斷連線。","關閉房間",
+        return JOptionPane.showOptionDialog(window,"你是房主，離開後大家都會斷線。要關房嗎？","關閉房間",
                 JOptionPane.YES_NO_OPTION,JOptionPane.QUESTION_MESSAGE,null,
-                new Object[]{"關閉房間","繼續遊戲"},"繼續遊戲")==0;
+                new Object[]{"關閉房間","繼續玩"},"繼續玩")==0;
     }
     private void closeRoom() {
         refresh.stop(); match.reset(); previous=null;
@@ -175,25 +175,25 @@ final class SnakeArena {
         if(room!=null) { room.close(); room=null; }
     }
     private void leavePractice(){screens.show(pages,"lobby");status.setText("遊戲大廳");practiceButton.setEnabled(true);}
-    private void refreshAudioButton(){soundToggle.setText(audio.muted()?"音效：關":audio.unavailable()?"音效不可用":"音效：開");}
+    private void refreshAudioButton(){soundToggle.setText(audio.muted()?"音效：關":audio.unavailable()?"音效開不了":"音效：開");}
     private void roomDialog() {
         if(room==null) return;
         boolean hosting=room.server()!=null;
         JPanel details=Theme.clear(new GridBagLayout());
         GridBagConstraints c=new GridBagConstraints();
         c.gridx=0; c.gridy=0; c.fill=GridBagConstraints.HORIZONTAL; c.weightx=1; c.insets=new Insets(3,0,3,0);
-        details.add(Theme.label(hosting ? "選擇朋友可連到的房主位址" : "房主位址",14,true,Theme.INK),c);
+        details.add(Theme.label(hosting ? "把這個 IP 傳給朋友" : "房主 IP",14,true,Theme.INK),c);
         List<String> addresses=hosting ? room.localAddresses() : List.of(room.address());
         JComboBox<String> choice=new JComboBox<>((addresses.isEmpty()?List.of("127.0.0.1"):addresses).toArray(String[]::new));
-        choice.setFont(Theme.font(15,false)); choice.getAccessibleContext().setAccessibleName("房主位址"); c.gridy++; details.add(choice,c);
-        c.gridy++; details.add(Theme.label("TCP 連線埠　"+room.port(),14,true,Theme.INK),c);
+        choice.setFont(Theme.font(15,false)); choice.getAccessibleContext().setAccessibleName("房主 IP"); c.gridy++; details.add(choice,c);
+        c.gridy++; details.add(Theme.label("連線埠　"+room.port(),14,true,Theme.INK),c);
         if(hosting) {
-            c.gridy++; details.add(Theme.label(addresses.isEmpty() ? "目前只找到本機位址，可在同一台電腦加入。" : "同一個區域網路的玩家可使用此位址加入。",13,false,Theme.MUTED),c);
+            c.gridy++; details.add(Theme.label(addresses.isEmpty() ? "目前只能在這台電腦上加入。" : "朋友要和你連到同一個區網，再填這個 IP。",13,false,Theme.MUTED),c);
         }
         int action=JOptionPane.showOptionDialog(window,details,"房間資訊",JOptionPane.DEFAULT_OPTION,JOptionPane.PLAIN_MESSAGE,
                 null,new Object[]{"複製連線資訊","關閉"},"關閉");
         if(action==0 && room!=null) {
-            String info="房主位址 "+choice.getSelectedItem()+"  /  TCP 連線埠 "+room.port();
+            String info="房主 IP "+choice.getSelectedItem()+"  /  連線埠 "+room.port();
             try { Toolkit.getDefaultToolkit().getSystemClipboard().setContents(new StringSelection(info),null); }
             catch(IllegalStateException ex) { JOptionPane.showMessageDialog(window,info,"連線資訊",JOptionPane.INFORMATION_MESSAGE); }
         }

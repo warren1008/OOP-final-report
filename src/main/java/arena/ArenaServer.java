@@ -38,7 +38,7 @@ public final class ArenaServer implements AutoCloseable {
             listener.bind(new InetSocketAddress(port));
         } catch (IOException ex) {
             listener.close();
-            throw new IOException("無法建立房間，請確認連接埠是否已被使用。", ex);
+            throw new IOException("房間沒開成，這個連線埠可能正在使用。試試換一個號碼。", ex);
         }
         clock.scheduleAtFixedRate(this::tick, 0, 1000 / FrameState.TICKS_PER_SECOND, TimeUnit.MILLISECONDS);
         Thread acceptThread = new Thread(this::acceptLoop, "arena-listener");

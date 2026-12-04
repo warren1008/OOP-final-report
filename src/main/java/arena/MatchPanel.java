@@ -76,7 +76,7 @@ final class MatchPanel extends JPanel implements ArenaSnapshotListener, AutoClos
         field.add(shade); field.add(view);
         JPanel boardColumn=Theme.clear(new BorderLayout(0,8));
         boardColumn.add(teaching,BorderLayout.NORTH); boardColumn.add(field,BorderLayout.CENTER);
-        Theme.Button backResult=new Theme.Button("返回結果",false),watchRetry=new Theme.Button("再玩",true);
+        Theme.Button backResult=new Theme.Button("回看紀錄",false),watchRetry=new Theme.Button("再玩",true);
         watchTargets.setFont(Theme.font(13,false));watchTargets.setPreferredSize(new Dimension(170,30));
         watchTargets.getAccessibleContext().setAccessibleName("選擇觀戰玩家");
         watchBar.add(Theme.label("觀戰",13,true,Theme.INK));watchBar.add(watchTargets);watchBar.add(backResult);watchBar.add(watchRetry);
@@ -132,11 +132,11 @@ final class MatchPanel extends JPanel implements ArenaSnapshotListener, AutoClos
         skillBar.update(me.alive() ? me.skills() : List.of(), me.alive() && me.boosting(),
                 Math.max(1,(me.boostUntilTick()-frame.tick()+24)/FrameState.TICKS_PER_SECOND));
         if(!me.alive()) {
-            resultText.setText("<html><div style='text-align:center'>原因："+me.life().reason()+"<br>存活 "+String.format(java.util.Locale.ROOT,"%.2f",me.life().elapsedTicks()/25.0)
-                    +" 秒 · 最高長度 "+me.life().peakLength()+" 節<br>最終長度 "+me.length()+" 節 · 本次連線重生 "+me.life().respawns()+" 次</div></html>");
+            resultText.setText("<html><div style='text-align:center;width:260px'>出局原因："+me.life().reason()+"<br>這次撐了 "+String.format(java.util.Locale.ROOT,"%.2f",me.life().elapsedTicks()/25.0)
+                    +" 秒 · 最長 "+me.life().peakLength()+" 節<br>結束時 "+me.length()+" 節 · 進房後再玩 "+me.life().respawns()+" 次</div></html>");
         }
         if(!me.alive() && !shade.isVisible()&&!spectating) {
-            resultTitle.setFont(Theme.latin(38,true)); resultTitle.setText("GAME OVER");
+            resultTitle.setFont(Theme.font(30,true)); resultTitle.setText("這次出局了");
             retry.setVisible(true);watch.setVisible(true);retry.setEnabled(true); shade.setVisible(true);
             retry.requestFocusInWindow();
         } else if(me.alive() && (shade.isVisible()||spectating)) {
@@ -151,7 +151,7 @@ final class MatchPanel extends JPanel implements ArenaSnapshotListener, AutoClos
         if(current==null)return;
         java.util.List<WatchTarget> targets=current.snakes().stream().filter(FrameState.Snake::alive)
                 .map(s->new WatchTarget(s.id(),PlayerMarker.name(s))).toList();
-        if(targets.isEmpty())targets=List.of(new WatchTarget(null,"全圖（無存活玩家）"));
+        if(targets.isEmpty())targets=List.of(new WatchTarget(null,"看看全場（大家都出局了）"));
         WatchTarget selected=(WatchTarget)watchTargets.getSelectedItem();
         boolean same=watchTargets.getItemCount()==targets.size();
         for(int i=0;same&&i<targets.size();i++)same=targets.get(i).equals(watchTargets.getItemAt(i));
@@ -168,8 +168,9 @@ final class MatchPanel extends JPanel implements ArenaSnapshotListener, AutoClos
         reset(); disconnected=true;
         teaching.disconnected();
         if(observed) setTeachingVisible(true);
-        resultTitle.setFont(Theme.font(24,true)); resultTitle.setText("連線已中斷");
-        resultText.setText(reason); retry.setVisible(false);watch.setVisible(false); shade.setVisible(true); roomInfo.setEnabled(false);
+        resultTitle.setFont(Theme.font(24,true)); resultTitle.setText("連線中斷了");
+        String safe=reason.replace("&","&amp;").replace("<","&lt;").replace(">","&gt;");
+        resultText.setText("<html><div style='text-align:center;width:260px'>"+safe+"</div></html>"); retry.setVisible(false);watch.setVisible(false); shade.setVisible(true); roomInfo.setEnabled(false);
         roomLabel.setText("●  已離線"); leaveOverlay.requestFocusInWindow();
     }
     void reset() {
@@ -192,7 +193,7 @@ final class MatchPanel extends JPanel implements ArenaSnapshotListener, AutoClos
         SkillBar() {
             setOpaque(false);
             setPreferredSize(new Dimension(363, 40));
-            setToolTipText("加速與穿透吃到立即生效；Q／W／E 使用存放的炸彈或偷取。");
+            setToolTipText("加速、穿透吃到就有；炸彈、偷取看格子按 Q／W／E。");
             getAccessibleContext().setAccessibleName("技能欄與加速狀態");
         }
         void update(List<FrameState.Kind> skills, boolean active,long seconds) {
@@ -246,7 +247,7 @@ final class MatchPanel extends JPanel implements ArenaSnapshotListener, AutoClos
         private List<FrameState.Snake> ranks=List.of();
         Scoreboard() {
             setPreferredSize(new Dimension(240,400)); setOpaque(false);
-            getAccessibleContext().setAccessibleName("即時長度排行榜與場地雷達");
+            getAccessibleContext().setAccessibleName("即時長度排行榜與大家在哪裡");
         }
         void update(FrameState value,int id) {
             frame=value; myId=id;
@@ -290,13 +291,13 @@ final class MatchPanel extends JPanel implements ArenaSnapshotListener, AutoClos
                 String number=Integer.toString(s.length()); g.setFont(Theme.latin(16,true));
                 g.drawString(number,w-20-g.getFontMetrics().stringWidth(number),mid+6); y+=rh;
             }
-            if(ranks.isEmpty()) { g.setFont(Theme.font(13,false)); g.setColor(Theme.MUTED); g.drawString("等待玩家入場",17,y+18); }
+            if(ranks.isEmpty()) { g.setFont(Theme.font(13,false)); g.setColor(Theme.MUTED); g.drawString("等其他人加入…",17,y+18); }
             int divider=Math.max(compact ? 142 : 189,y+10);
             g.setColor(Theme.LINE); g.drawLine(16,divider,w-16,divider);
-            g.setColor(Theme.INK); g.setFont(Theme.font(16,true)); g.drawString("場地雷達",16,divider+27);
+            g.setColor(Theme.INK); g.setFont(Theme.font(16,true)); g.drawString("大家在哪裡",16,divider+27);
             g.setColor(Theme.MUTED); g.setFont(Theme.font(11,false));
-            g.drawString("雙圈為你的位置",w-16-g.getFontMetrics().stringWidth("雙圈為你的位置"),divider+26);
-            g.drawString("編號對照地圖與排行榜",16,divider+43);
+            g.drawString("雙圈就是你",w-16-g.getFontMetrics().stringWidth("雙圈就是你"),divider+26);
+            g.drawString("看編號就知道是誰",16,divider+43);
             double top=divider+46, size=Math.min(Math.min(w-48,h-top-14),175);
             if(size>30) radar(g,w/2.0,top+(h-top-8)/2.0,size/2.0);
             g.dispose();

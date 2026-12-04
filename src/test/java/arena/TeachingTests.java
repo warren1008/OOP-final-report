@@ -18,14 +18,14 @@ final class TeachingTests {
             TeachingPanel measured=new TeachingPanel(()->4,now::get);
             measured.onSnapshot(frame(41,true,17),17);
             now.addAndGet(125_000_000L); measured.refreshAge();
-            check(text(measured,"age").equals("距通知 125 ms"),"notification age uses monotonic local clock, not Tick or ping");
-            check(text(measured,"tick").contains("#41")&&text(measured,"phase").contains("AliveState"),"teaching uses actual snapshot tick and server alive flag");
+            check(text(measured,"age").equals("125 毫秒前更新"),"notification age uses monotonic local clock, not Tick or ping");
+            check(text(measured,"tick").contains("#41")&&text(measured,"phase").equals("正在玩"),"teaching uses actual snapshot tick and server alive flag");
             measured.onSnapshot(frame(42,false,17),17);
-            check(text(measured,"phase").contains("EliminatedState")&&text(measured,"transition").contains("存活 → 出局"),"observed death updates State explanation");
+            check(text(measured,"phase").equals("已經出局")&&text(measured,"transition").contains("出局了"),"observed death updates State explanation");
             measured.onSnapshot(frame(43,true,17),17);
-            check(text(measured,"transition").contains("出局 → 重生"),"observed same-id respawn updates transition");
+            check(text(measured,"transition").contains("再玩一次"),"observed same-id respawn updates transition");
             measured.disconnected();
-            check(text(measured,"phase").equals("連線已中斷")&&text(measured,"tick").equals("更新：—")&&text(measured,"age").equals("距通知：—"),"disconnect clears stale identity/tick/age");
+            check(text(measured,"phase").equals("連線中斷了")&&text(measured,"tick").equals("更新：—")&&text(measured,"age").equals("還沒收到更新"),"disconnect clears stale identity/tick/age");
             check(!((Timer)WorldFixture.get(measured,"clock")).isRunning(),"disconnect stops teaching refresh timer");
 
             MatchPanel panel=new MatchPanel(v->{},v->{},()->{},()->{},()->{});
@@ -42,7 +42,7 @@ final class TeachingTests {
             }
             panel.setTeachingVisible(true);panel.lost("test EOF");
             check(panel.isTeachingVisible()&&model.listenerCount()==0&&text(actual,"subscribers").endsWith("0"),"visible disconnected teaching has zero subscriptions");
-            check(text(actual,"phase").equals("連線已中斷"),"lost view never shows stale AliveState");
+            check(text(actual,"phase").equals("連線中斷了"),"lost view never shows stale AliveState");
             panel.setTeachingVisible(false);panel.setTeachingVisible(true);
             check(model.listenerCount()==0,"toggling after loss cannot resubscribe a disconnected session");
             panel.open(false,5277);panel.update(frame(1,true,18),18);panel.setTeachingVisible(true);

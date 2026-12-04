@@ -13,7 +13,7 @@ final class PracticePanel extends JPanel implements ArenaSnapshotListener,AutoCl
     private final List<ArenaModel.Subscription> subscriptions=new ArrayList<>();
     private final ArenaView view;
     private final JComboBox<PracticeLesson> lessons=new JComboBox<>(PracticeLesson.values());
-    private final Theme.Button start=new Theme.Button("開始本題",true),retry=new Theme.Button("重新練習",false),next=new Theme.Button("下一題",false);
+    private final Theme.Button start=new Theme.Button("開始練習",true),retry=new Theme.Button("再試一次",false),next=new Theme.Button("下一題",false);
     private final JLabel instruction=Theme.label("",13,false,Theme.MUTED),progress=Theme.label("",15,true,Theme.INK),facts=Theme.label("",13,false,Theme.MUTED);
     private final EnumSet<PracticeLesson> completed=EnumSet.noneOf(PracticeLesson.class);
     private final Timer timer=new Timer(40,e->step());
@@ -45,7 +45,7 @@ final class PracticePanel extends JPanel implements ArenaSnapshotListener,AutoCl
     }
     private void load(){
         timer.stop();model.publish(null,-1);session=new PracticeSession((PracticeLesson)lessons.getSelectedItem());
-        instruction.setText("<html>獨立練習，不占房間名額。"+session.lesson.instruction+"</html>");
+        instruction.setText("<html>這裡可以自己練，不用開房。"+session.lesson.instruction+"</html>");
         start.setEnabled(true);next.setEnabled(false);model.publish(session.frame(),1);view.practiceGoal(session.lesson.goal);
     }
     private void step(){
@@ -60,12 +60,12 @@ final class PracticePanel extends JPanel implements ArenaSnapshotListener,AutoCl
     @Override public void onSnapshot(FrameState frame,int id){
         if(frame==null)return;
         FrameState.Snake me=frame.snakes().get(0);
-        facts.setText("長度 "+me.length()+" 節 · 存活 "+String.format(java.util.Locale.ROOT,"%.2f",me.life().elapsedTicks()/25.0)+" 秒 · Q／W／E 使用存放技能；加速／穿透吃到生效");
+        facts.setText("長度 "+me.length()+" 節 · 這次玩了 "+String.format(java.util.Locale.ROOT,"%.2f",me.life().elapsedTicks()/25.0)+" 秒 · 炸彈、偷取按 Q／W／E；加速、穿透吃到就有");
         refreshProgress();
     }
     private void refreshProgress(){
         if(session==null)return;
-        String message=session.complete()?"完成！可按下一題。":session.failed()?"本次出局："+session.frame().snakes().get(0).life().reason()+"，請重新練習。":session.running()?"練習進行中…":"先閱讀題目，再按開始本題。";
+        String message=session.complete()?"成功了！來試試下一題吧。":session.failed()?"哎呀，"+session.frame().snakes().get(0).life().reason()+"，再試一次吧。":session.running()?"照著上面的提示試試看！":"先看看說明，再按「開始練習」。";
         progress.setText(message+"　已完成 "+completed.size()+" / "+PracticeLesson.values().length+" 題");
     }
     void showGuide(java.awt.Component owner){

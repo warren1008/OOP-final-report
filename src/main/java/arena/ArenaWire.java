@@ -15,7 +15,7 @@ final class ArenaWire {
     static final int RESPAWN = 0, FIRST_SKILL = 3;
     private static final int MAX_PENDING_ACTIONS = 128;
     private static final FrameState.Kind[] KINDS = FrameState.Kind.values();
-    static final String NAME_HINT = "請輸入 1 到 20 個字的玩家名稱。";
+    static final String NAME_HINT = "先取個 1 到 20 字的名字吧。";
 
     private ArenaWire() {}
 

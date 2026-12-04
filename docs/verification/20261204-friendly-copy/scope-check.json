@@ -1,0 +1,35 @@
+{
+  "base": "d10d2e2e1262a94d6643d49fbc5308f46706f945",
+  "production_files": 24,
+  "unchanged": [
+    "src/main/java/arena/AliveState.java",
+    "src/main/java/arena/ArenaModel.java",
+    "src/main/java/arena/ArenaPoster.java",
+    "src/main/java/arena/ArenaSnapshotListener.java",
+    "src/main/java/arena/ArenaView.java",
+    "src/main/java/arena/ArenaWorld.java",
+    "src/main/java/arena/EliminatedState.java",
+    "src/main/java/arena/GameAudio.java",
+    "src/main/java/arena/PlayerMarker.java",
+    "src/main/java/arena/PlayerState.java",
+    "src/main/java/arena/PracticeSession.java",
+    "src/main/java/arena/SocketReadDeadline.java",
+    "src/main/java/arena/Theme.java"
+  ],
+  "only_string_literals_changed": [
+    "src/main/java/arena/ArenaClient.java",
+    "src/main/java/arena/ArenaServer.java",
+    "src/main/java/arena/ArenaWire.java",
+    "src/main/java/arena/FrameState.java",
+    "src/main/java/arena/LobbyPanel.java",
+    "src/main/java/arena/PracticeLesson.java",
+    "src/main/java/arena/PracticePanel.java",
+    "src/main/java/arena/SnakeArena.java"
+  ],
+  "presentation_only_changes": [
+    "src/main/java/arena/FoodGuide.java",
+    "src/main/java/arena/MatchPanel.java",
+    "src/main/java/arena/TeachingPanel.java"
+  ],
+  "notes": "FoodGuide title/detail rendering; TeachingPanel age text concatenation; MatchPanel font and escaped HTML wrapping. World, State, input, sound, wire VERSION and field structure unchanged."
+}

@@ -156,7 +156,7 @@ final class IntegrationTests {
             try(ArenaClient client=new ArenaClient("127.0.0.1",fake.getLocalPort(),"frame")) {
                 long start=System.nanoTime();long end=start+10_000_000_000L;
                 while(client.error()==null&&System.nanoTime()<end)Thread.sleep(20);
-                check(client.error()!=null&&client.error().contains("逾時"),"client times out dribbling incomplete frame");
+                check(client.error()!=null&&client.error().contains("等太久"),"client times out dribbling incomplete frame");
                 timing(start,7200,10000,"client whole frame");
             }finally{stop.set(true);peer.join(1500);}
         }
