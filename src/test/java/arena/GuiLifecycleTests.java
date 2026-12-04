@@ -86,6 +86,21 @@ final class GuiLifecycleTests {
             ArenaServer liveServer=ui(()->(ArenaServer)get(get(host,"room"),"server"));
             ArenaWorld liveWorld=(ArenaWorld)get(liveServer,"world");
             synchronized(liveWorld) {
+                WorldFixture.place(liveWorld,guestClient.id(),0,0,0,12);
+                WorldFixture.place(liveWorld,client(host).id(),-400,0,Math.PI/2,12);
+                @SuppressWarnings("unchecked") java.util.List<FrameState.Pellet> manualMeals=(java.util.List<FrameState.Pellet>)get(liveWorld,"food");
+                manualMeals.clear();
+                for(FrameState.Kind kind:FrameState.Kind.values())for(int n=0;n<10;n++)manualMeals.add(new FrameState.Pellet(-850,0,0,kind));
+                while(manualMeals.size()<230)manualMeals.add(new FrameState.Pellet(-850,0,0,FrameState.Kind.NORMAL));
+            }
+            await(()->ui(()->get(visitor,"previous") instanceof FrameState f&&f.snakes().stream().anyMatch(x->x.id()==guestClient.id()&&x.alive()&&x.length()>=12)),"manual input fixture reaches displayed client");
+            ui(()->{ObserverTests.key(view(visitor),KeyEvent.VK_SPACE,false);return null;});
+            await(()->ui(()->get(visitor,"previous") instanceof FrameState f&&f.snakes().stream().anyMatch(x->x.id()==guestClient.id()&&x.boostHeld()&&x.boosting()&&x.boostUntilTick()==0)),"real GUI Space press reaches server and displayed held boost");
+            capture(visitor,output.resolve("guest-manual-boost.png"));
+            ui(()->{for(var listener:view(visitor).getFocusListeners())listener.focusLost(new FocusEvent(view(visitor),FocusEvent.FOCUS_LOST));return null;});
+            await(()->guestClient.frame().snakes().stream().anyMatch(x->x.id()==guestClient.id()&&!x.boostHeld()),"focus loss sends release over real TCP");
+
+            synchronized(liveWorld) {
                 int id=guestClient.id();
                 @SuppressWarnings("unchecked") java.util.Map<Integer,ArenaWorld.Player> players=(java.util.Map<Integer,ArenaWorld.Player>)get(liveWorld,"players");
                 players.get(id).eliminate(); liveWorld.respawn(id);
@@ -100,6 +115,12 @@ final class GuiLifecycleTests {
             long effectTick=guestClient.frame().tick();
             await(()->guestClient.frame().tick()>=effectTick+6,"controlled food snapshot reaches animated camera before capture");
             capture(visitor,output.resolve("guest-food-effects.png"));
+            ui(()->{ObserverTests.key(view(visitor),KeyEvent.VK_SPACE,false);return null;});
+            await(()->ui(()->get(visitor,"previous") instanceof FrameState f&&f.snakes().stream().anyMatch(x->x.id()==guestClient.id()&&x.boostHeld()&&x.boosting()&&x.boostUntilTick()>=f.tick())),"held Space coexists with displayed active food through TCP");
+            capture(visitor,output.resolve("guest-food-and-space.png"));
+            ui(()->{ObserverTests.key(view(visitor),KeyEvent.VK_SPACE,true);return null;});
+            await(()->guestClient.frame().snakes().stream().anyMatch(x->x.id()==guestClient.id()&&!x.boostHeld()&&x.boosting()&&x.boostUntilTick()>=guestClient.frame().tick()),"Space release preserves active food boost through TCP");
+
             int hostId=ui(()->client(host).id());
             synchronized(liveWorld) {
                 WorldFixture.place(liveWorld,hostId,-400,0,Math.PI/2,12);
@@ -128,7 +149,7 @@ final class GuiLifecycleTests {
             ui(()->{window(host).dispatchEvent(new WindowEvent(window(host),WindowEvent.WINDOW_CLOSING));return null;});
             check(ui(()->!window(host).isDisplayable()&&((ArenaModel)get(panel(host),"model")).listenerCount()==0),"host window closes and unsubscribes");
             try(ServerSocket rebound=new ServerSocket()){rebound.setReuseAddress(true);rebound.bind(new InetSocketAddress(port));check(rebound.isBound(),"GUI close releases server listener");}
-            System.out.println("PASS P4 live Swing: two standard form actions, automatic food buffs and no Space game binding, actual close events and observer cleanup; screenshots="+output.toAbsolutePath());
+            System.out.println("PASS P4 live Swing: two standard form actions, automatic food buffs, held Space and focus-loss release, actual close events and observer cleanup; screenshots="+output.toAbsolutePath());
         } finally {cleanup(guest);cleanup(host);}
         practice(output);
     }

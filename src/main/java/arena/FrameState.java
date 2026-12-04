@@ -37,7 +37,7 @@ public record FrameState(long tick, double radius, List<Snake> snakes, List<Pell
     /** Body points run from head to tail and remain available after a crash. */
     public record Snake(int id, String name, int colorIndex, boolean alive,
                         double angle, int length, List<Point> body, List<Kind> skills,
-                        long ghostUntilTick, long boostUntilTick, boolean boosting,LifeRecord life) {
+                        long ghostUntilTick, long boostUntilTick, boolean boosting,boolean boostHeld,LifeRecord life) {
         public Snake {
             body = List.copyOf(body);
             skills = List.copyOf(skills);
@@ -45,8 +45,13 @@ public record FrameState(long tick, double radius, List<Snake> snakes, List<Pell
         }
 
         public Snake(int id,String name,int colorIndex,boolean alive,double angle,int length,List<Point> body,
+                     List<Kind> skills,long ghostUntilTick,long boostUntilTick,boolean boosting,LifeRecord life) {
+            this(id,name,colorIndex,alive,angle,length,body,skills,ghostUntilTick,boostUntilTick,boosting,false,life);
+        }
+
+        public Snake(int id,String name,int colorIndex,boolean alive,double angle,int length,List<Point> body,
                      List<Kind> skills,long ghostUntilTick,long boostUntilTick,boolean boosting) {
-            this(id,name,colorIndex,alive,angle,length,body,skills,ghostUntilTick,boostUntilTick,boosting,new LifeRecord(0,length,0,List.of()));
+            this(id,name,colorIndex,alive,angle,length,body,skills,ghostUntilTick,boostUntilTick,boosting,false,new LifeRecord(0,length,0,List.of()));
         }
 
         public Snake(int id, String name, int colorIndex, boolean alive,

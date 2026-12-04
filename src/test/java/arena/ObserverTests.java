@@ -52,14 +52,24 @@ final class ObserverTests {
             panel.open(false,5277);panel.update(frame(5,true),5);panel.lost("test EOF");
             check(actual.listenerCount()==0&&WorldFixture.get(view,"current")==null&&WorldFixture.get(scores,"frame")==null,"disconnect removes observers and stale board/rank");panel.close();
 
-            List<Integer> slots=new ArrayList<>();List<Double> angles=new ArrayList<>();
-            ArenaView controls=new ArenaView(angles::add,slots::add);controls.showFrame(frame(9,true),9);
-            check(controls.getInputMap(JComponent.WHEN_IN_FOCUSED_WINDOW).get(KeyStroke.getKeyStroke(KeyEvent.VK_SPACE,0,false))==null,"space has no game action binding");
+            List<Integer> slots=new ArrayList<>();List<Double> angles=new ArrayList<>();List<Boolean> boosts=new ArrayList<>();
+            ArenaView controls=new ArenaView(angles::add,boosts::add,slots::add);controls.showFrame(frame(9,true),9);
+            check(controls.getInputMap(JComponent.WHEN_IN_FOCUSED_WINDOW).get(KeyStroke.getKeyStroke(KeyEvent.VK_SPACE,0,false))!=null,"space has a game action binding");
+            key(controls,KeyEvent.VK_SPACE,false);key(controls,KeyEvent.VK_SPACE,false);key(controls,KeyEvent.VK_SPACE,true);key(controls,KeyEvent.VK_SPACE,true);
+            check(boosts.equals(List.of(true,false)),"Space repeat sends only one press and one release");
+            key(controls,KeyEvent.VK_SPACE,false);
+            for(var listener:controls.getFocusListeners())listener.focusLost(new FocusEvent(controls,FocusEvent.FOCUS_LOST));
+            check(boosts.equals(List.of(true,false,true,false)),"focus loss releases held Space exactly once");
             key(controls,KeyEvent.VK_Q,false);key(controls,KeyEvent.VK_Q,true);key(controls,KeyEvent.VK_W,false);key(controls,KeyEvent.VK_W,true);key(controls,KeyEvent.VK_E,false);key(controls,KeyEvent.VK_E,true);
             check(slots.equals(List.of(0,1,2)),"Q/W/E map to three correct slots");
             key(controls,KeyEvent.VK_UP,false);key(controls,KeyEvent.VK_UP,true);check(!angles.isEmpty()&&angles.get(0)==-Math.PI/2,"arrow binding angle");
-            controls.showFrame(frame(9,false),9);key(controls,KeyEvent.VK_Q,false);
-            check(slots.size()==3,"dead UI ignores game controls");controls.reset();
+            key(controls,KeyEvent.VK_SPACE,false);
+            controls.showFrame(frame(9,false),9);
+            check(boosts.equals(List.of(true,false,true,false,true,false)),"death clears held Space before spectating");key(controls,KeyEvent.VK_Q,false);
+            check(slots.size()==3,"dead UI ignores game controls");
+            key(controls,KeyEvent.VK_SPACE,false);check(boosts.size()==6,"dead UI cannot start boosting");
+            controls.showFrame(frame(10,true),10);key(controls,KeyEvent.VK_SPACE,false);controls.reset();
+            check(boosts.size()==8&&!boosts.get(7),"reset or leaving releases Space");
         });
         System.out.println("PASS P4 Observer/EDT: actual board+rank, remove/reset/reconnect/close and Swing input bindings/focus cleanup; no physical key-hold claim");
     }

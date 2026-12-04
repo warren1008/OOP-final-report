@@ -17,14 +17,14 @@ final class ProtocolTests {
         FrameState empty=new FrameState(42,1050,List.of(),List.of(),List.of());
         check(Arrays.equals(ArenaWire.encode(empty),golden),"fixed big-endian empty-frame fixture");
         check(ArenaWire.readFrame(input(golden)).equals(empty),"read fixed peer fixture");
-        // Fixed independent VERSION 4 snake layout, including effect deadlines and life metadata.
+        // Fixed independent VERSION 5 snake layout, including effect deadlines and life metadata.
         byte[] boostGolden=HexFormat.of().parseHex(String.join("",
                 "0000000000000001","4090680000000000","00000001","00000001","000141","00000000","01",
                 "0000000000000000","00000001","00000001","0000000000000000","0000000000000000",
-                "00","0000000000000000","00000000000000fa","01","0000000000000000","00000001","00000000","00","00000000","00000000"));
+                "00","0000000000000000","00000000000000fa","01","00","0000000000000000","00000001","00000000","00","00000000","00000000"));
         FrameState boosted=new FrameState(1,1050,List.of(new FrameState.Snake(1,"A",0,true,0,1,List.of(new FrameState.Point(0,0)),List.of(),0,250,true)),List.of());
-        check(Arrays.equals(ArenaWire.encode(boosted),boostGolden),"fixed V4 boost deadline byte layout");
-        check(ArenaWire.readFrame(input(boostGolden)).equals(boosted),"fixed V4 boost frame decodes independently");
+        check(Arrays.equals(ArenaWire.encode(boosted),boostGolden),"fixed V5 boost deadline byte layout");
+        check(ArenaWire.readFrame(input(boostGolden)).equals(boosted),"fixed V5 boost frame decodes independently");
         var body=new ArrayList<>(List.of(new FrameState.Point(1.25,-2.5)));
         var skills=new ArrayList<>(List.of(FrameState.Kind.BOMB,FrameState.Kind.THIEF));
         var snake=new FrameState.Snake(7,"甲😀",2,true,.7,1,body,skills,300,340,true);
@@ -48,10 +48,10 @@ final class ProtocolTests {
             byte[] bad=bytes(out->{out.writeLong(0);out.writeDouble(1050);out.writeInt(count);});
             rejects(IOException.class,()->ArenaWire.readFrame(input(bad)),"invalid player count "+count);
         }
-        byte[] actions=bytes(out->ArenaWire.writeActions(out,new byte[]{0,3,4,5}));
-        check(Arrays.equals(actions,new byte[]{2,4,0,3,4,5}),"fixed action batch wire codes");
-        check(Arrays.equals(ArenaWire.readActions(input(Arrays.copyOfRange(actions,1,actions.length))),new byte[]{0,3,4,5}),"batch order");
-        for (byte[] invalid : new byte[][]{{0},{(byte)129},{1,1},{1,2},{1,6},{1,(byte)255},{2,0}}) {
+        byte[] actions=bytes(out->ArenaWire.writeActions(out,new byte[]{0,1,2,3,4,5}));
+        check(Arrays.equals(actions,new byte[]{2,6,0,1,2,3,4,5}),"fixed action batch wire codes");
+        check(Arrays.equals(ArenaWire.readActions(input(Arrays.copyOfRange(actions,1,actions.length))),new byte[]{0,1,2,3,4,5}),"batch order");
+        for (byte[] invalid : new byte[][]{{0},{(byte)129},{1,6},{1,(byte)255},{2,0}}) {
             rejects(IOException.class,()->ArenaWire.readActions(input(invalid)),"invalid or truncated action batch");
         }
         ArenaWire.Actions queue=new ArenaWire.Actions();

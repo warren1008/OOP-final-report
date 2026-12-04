@@ -1,0 +1,2 @@
+PASS P4 live Swing: two standard form actions, automatic food buffs, held Space and focus-loss release, actual close events and observer cleanup; screenshots=C:\Users\User\Desktop\貪吃蛇\output\standalone\Arena-WARREN1008-20261204\docs\verification\20261204-dual-boost\gui-visible
+PASS reviewed GUI input and visible manual/food indicators.

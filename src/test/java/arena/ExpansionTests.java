@@ -22,7 +22,7 @@ final class ExpansionTests {
 
         f=new WorldFixture();int owner=f.player("owner",-600,0,0,4),victim=f.player("multi",1038,0,0,1);f.bomb(owner,1042.5,0,1);f.bareStep();
         check(f.snake(victim).life().causes().equals(List.of(FrameState.DeathCause.WALL,FrameState.DeathCause.BOMB)),"same tick preserves both bomb and wall causes");
-        FrameState snapshot=f.world.snapshot();check(ArenaWire.readFrame(ProtocolTests.input(ArenaWire.encode(snapshot))).equals(snapshot),"V4 transports complete death record over codec");
+        FrameState snapshot=f.world.snapshot();check(ArenaWire.readFrame(ProtocolTests.input(ArenaWire.encode(snapshot))).equals(snapshot),"V5 transports complete death record over codec");
         f=new WorldFixture();id=f.player("self",0,0,0,4);f.body(id,new FrameState.Point(0,0),new FrameState.Point(-9,0),new FrameState.Point(-18,0),new FrameState.Point(4.5,0));f.bareStep();
         check(f.snake(id).life().causes().contains(FrameState.DeathCause.SELF),"self collision has distinct cause");
         f=new WorldFixture();int one=f.player("one",-4.5,0,0,4),two=f.player("two",4.5,0,Math.PI,4);f.bareStep();

@@ -38,11 +38,15 @@ final class MatchPanel extends JPanel implements ArenaSnapshotListener, AutoClos
     }
     MatchPanel(DoubleConsumer steer, java.util.function.IntConsumer skill,
                Runnable restart, Runnable room, Runnable leave,GameAudio audio) {
+        this(steer,held->{},skill,restart,room,leave,audio);
+    }
+    MatchPanel(DoubleConsumer steer,java.util.function.Consumer<Boolean> boost, java.util.function.IntConsumer skill,
+               Runnable restart, Runnable room, Runnable leave,GameAudio audio) {
         super(new BorderLayout(0,11));
         this.audio=audio;
         setBackground(Theme.CANVAS);
         setBorder(new EmptyBorder(14,20,11,20));
-        view=new ArenaView(steer, skill);
+        view=new ArenaView(steer, boost,skill);
         JPanel field=new JPanel() {
             @Override public void doLayout() {
                 for(Component child:getComponents()) child.setBounds(0,0,getWidth(),getHeight());
@@ -129,8 +133,10 @@ final class MatchPanel extends JPanel implements ArenaSnapshotListener, AutoClos
         if (frame == null) { skillBar.update(List.of(), false,0); return; }
         FrameState.Snake me=frame.snakes().stream().filter(s->s.id()==id).findFirst().orElse(null);
         if(me==null) return;
+        boolean foodBoost=me.alive()&&me.boostUntilTick()>0&&me.boostUntilTick()>=frame.tick();
         skillBar.update(me.alive() ? me.skills() : List.of(), me.alive() && me.boosting(),
-                Math.max(1,(me.boostUntilTick()-frame.tick()+24)/FrameState.TICKS_PER_SECOND));
+                foodBoost ? Math.max(1,(me.boostUntilTick()-frame.tick()+24)/FrameState.TICKS_PER_SECOND) : 0,
+                me.alive()&&me.boostHeld()&&!me.boosting());
         if(!me.alive()) {
             resultText.setText("<html><div style='text-align:center;width:260px'>出局原因："+me.life().reason()+"<br>這次撐了 "+String.format(java.util.Locale.ROOT,"%.2f",me.life().elapsedTicks()/25.0)
                     +" 秒 · 最長 "+me.life().peakLength()+" 節<br>結束時 "+me.length()+" 節 · 進房後再玩 "+me.life().respawns()+" 次</div></html>");
@@ -189,18 +195,23 @@ final class MatchPanel extends JPanel implements ArenaSnapshotListener, AutoClos
         private List<FrameState.Kind> inventory = List.of();
         private boolean boosting;
         private long boostSeconds;
+        private boolean boostBlocked;
 
         SkillBar() {
             setOpaque(false);
             setPreferredSize(new Dimension(363, 40));
-            setToolTipText("加速、穿透吃到就有；炸彈、偷取看格子按 Q／W／E。");
+            setToolTipText("按住空白鍵加速會消耗長度；吃閃電有 10 秒免費加速。兩種都是 1.7 倍，食物期間不扣長度。");
             getAccessibleContext().setAccessibleName("技能欄與加速狀態");
         }
         void update(List<FrameState.Kind> skills, boolean active,long seconds) {
-            if (skills.equals(inventory) && active == boosting && seconds == boostSeconds) return;
+            update(skills,active,seconds,false);
+        }
+        void update(List<FrameState.Kind> skills, boolean active,long seconds,boolean blocked) {
+            if (skills.equals(inventory) && active == boosting && seconds == boostSeconds && blocked==boostBlocked) return;
             inventory = skills;
             boosting = active;
             boostSeconds = seconds;
+            boostBlocked=blocked;
             getAccessibleContext().setAccessibleDescription(
                     String.join("、", skills.stream().map(FoodGuide::name).toList()));
             repaint();
@@ -237,7 +248,7 @@ final class MatchPanel extends JPanel implements ArenaSnapshotListener, AutoClos
             g.drawRoundRect(251, y, 108, 32, 10, 10);
             g.setColor(boosting ? Theme.GOLD : Theme.MUTED);
             g.setFont(Theme.font(12,true));
-            g.drawString(boosting ? "加速 "+boostSeconds+" 秒" : "吃加速食物", 262, y + 21);
+            g.drawString(boosting ? (boostSeconds>0 ? "食物加速 "+boostSeconds+" 秒" : "空白鍵加速中") : boostBlocked ? "長度不夠加速" : "按住空白加速", 258, y + 21);
             g.dispose();
         }
     }

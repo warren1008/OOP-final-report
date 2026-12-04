@@ -2,11 +2,11 @@ package arena;
 
 public final class ArenaTests {
     public static void main(String[] args) throws Exception {
-        System.out.println("START Standalone Arena wire V4 "+java.time.OffsetDateTime.now());
+        System.out.println("START Standalone Arena wire V5 "+java.time.OffsetDateTime.now());
         ProtocolTests.run();
         NetworkTests.run();
         WorldTests.run();
-        FoodEffectTests.run();
+        FoodEffectTests.run(); DualBoostTests.run();
         StateTests.run();
         ObserverTests.run();
         TeachingTests.run();

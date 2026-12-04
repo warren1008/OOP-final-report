@@ -1,0 +1,14 @@
+start=2026-12-04T14:09:21.813226800+08:00
+end=2026-12-04T14:19:21.961904900+08:00
+requested_seconds=600
+elapsed_ms=600056
+clients=5
+pulse_samples=12558
+respawn_commands=[16, 8, 7, 0, 12]
+manual_on_commands=[81, 77, 78, 75, 80]
+manual_off_commands=[82, 78, 79, 76, 81]
+manual_held_acknowledgements=[81, 77, 78, 75, 80]
+final_manual_release_confirmed=true
+max_observed_used_heap=143808504
+result=PASS_LOCAL_TCP_ONLY
+physical_two_machine=NOT_TESTED

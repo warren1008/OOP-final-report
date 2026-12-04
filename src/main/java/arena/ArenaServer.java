@@ -83,6 +83,8 @@ public final class ArenaServer implements AutoCloseable {
                 for (byte action : peer.actions.take()) {
                     switch (action) {
                         case ArenaWire.RESPAWN -> world.respawn(peer.id);
+                        case ArenaWire.BOOST_ON -> world.setBoost(peer.id,true);
+                        case ArenaWire.BOOST_OFF -> world.setBoost(peer.id,false);
                         default -> world.useSkill(peer.id, action - ArenaWire.FIRST_SKILL);
                     }
                 }

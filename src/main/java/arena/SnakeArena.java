@@ -23,7 +23,7 @@ final class SnakeArena {
     private final GameAudio audio=new GameAudio();
     private final Theme.Button soundToggle=new Theme.Button("音效：關",false),practiceButton=new Theme.Button("練習場",false);
     private final LobbyPanel lobby = new LobbyPanel(this::connect);
-    private final MatchPanel match = new MatchPanel(this::steer, this::useSkill,
+    private final MatchPanel match = new MatchPanel(this::steer, this::setBoost,this::useSkill,
             this::respawn, this::roomDialog, this::leave,audio);
     private final PracticePanel practice=new PracticePanel(audio,this::leavePractice);
     private final Timer refresh = new Timer(16,e->refresh());
@@ -150,6 +150,7 @@ final class SnakeArena {
         }
     }
     private void steer(double angle) { if(room!=null) room.client().steer(angle); }
+    private void setBoost(boolean held) { if(room!=null)room.client().setBoost(held); }
     private void useSkill(int slot) {
         if(room==null)return;
         FrameState frame=room.client().frame();

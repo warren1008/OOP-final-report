@@ -131,7 +131,7 @@ final class LobbyPanel extends JPanel {
     private static JPanel guide() {
         Theme.Card strip=new Theme.Card(new GridLayout(1,3,0,0),Theme.PAPER,Theme.LINE,16);
         strip.setPreferredSize(new Dimension(0,64));
-        strip.add(tip(0,"控制方向","移動滑鼠或按方向鍵"));
+        strip.add(tip(0,"控制方向","滑鼠／方向鍵，空白鍵加速"));
         strip.add(tip(1,"吃到就生效","加速、穿透各持續 10 秒"));
         strip.add(tip(2,"使用技能","炸彈、偷取用 Q／W／E"));
         return strip;

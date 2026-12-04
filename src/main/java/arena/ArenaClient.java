@@ -100,6 +100,8 @@ public final class ArenaClient implements AutoCloseable {
         enqueue(ArenaWire.RESPAWN);
     }
 
+    public void setBoost(boolean held) { enqueue(held ? ArenaWire.BOOST_ON : ArenaWire.BOOST_OFF); }
+
     public void useSkill(int slot) {
         if (slot >= 0 && slot < FrameState.SKILL_SLOTS) enqueue(ArenaWire.FIRST_SKILL + slot);
     }

@@ -21,7 +21,7 @@ final class ArenaView extends JPanel implements ArenaSnapshotListener {
     private static final Color GRID = new Color(223, 230, 216);
     private static final int[] KEYS = {
         KeyEvent.VK_LEFT, KeyEvent.VK_RIGHT, KeyEvent.VK_UP, KeyEvent.VK_DOWN,
-        KeyEvent.VK_Q, KeyEvent.VK_W, KeyEvent.VK_E
+        KeyEvent.VK_Q, KeyEvent.VK_W, KeyEvent.VK_E, KeyEvent.VK_SPACE
     };
     private static final double FOOD_RADIUS = 4.5;
     private static final Color DANGER = new Color(0xC44336);
@@ -30,6 +30,7 @@ final class ArenaView extends JPanel implements ArenaSnapshotListener {
     private static final Font NAME_FONT = Theme.font(12, true);
 
     private final DoubleConsumer steer;
+    private final java.util.function.Consumer<Boolean> boost;
     private final java.util.function.IntConsumer useSkill;
     private final Timer animation;
     private final Set<Integer> pressed = new HashSet<>();
@@ -56,7 +57,12 @@ final class ArenaView extends JPanel implements ArenaSnapshotListener {
     private int mouseY;
 
     public ArenaView(DoubleConsumer steer, java.util.function.IntConsumer useSkill) {
+        this(steer,held->{},useSkill);
+    }
+
+    public ArenaView(DoubleConsumer steer,java.util.function.Consumer<Boolean> boost, java.util.function.IntConsumer useSkill) {
         this.steer = steer;
+        this.boost = boost;
         this.useSkill = useSkill;
         setOpaque(true);
         setBackground(FIELD);
@@ -145,6 +151,7 @@ final class ArenaView extends JPanel implements ArenaSnapshotListener {
 
     private void clearInput() {
         aiming = false;
+        if(pressed.contains(KeyEvent.VK_SPACE))boost.accept(false);
         pressed.clear();
         lastHeading = Double.NaN;
     }
@@ -174,6 +181,10 @@ final class ArenaView extends JPanel implements ArenaSnapshotListener {
                 if (released) {
                     if (!pressed.remove(key)) return;
                 } else if (!pressed.add(key)) return;
+                if(key==KeyEvent.VK_SPACE) {
+                    boost.accept(!released);
+                    return;
+                }
                 if (key == KeyEvent.VK_Q || key == KeyEvent.VK_W || key == KeyEvent.VK_E) {
                     if (!released) useSkill.accept(key == KeyEvent.VK_Q ? 0 : key == KeyEvent.VK_W ? 1 : 2);
                     return;

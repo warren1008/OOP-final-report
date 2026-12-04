@@ -23,7 +23,7 @@ final class PracticePanel extends JPanel implements ArenaSnapshotListener,AutoCl
     PracticePanel(GameAudio audio,Runnable leave) {
         super(new BorderLayout(0,10));this.audio=audio;
         setBackground(Theme.CANVAS);setBorder(new EmptyBorder(14,20,14,20));
-        view=new ArenaView(a->{if(session!=null)session.steer(a);},slot->{if(session!=null)session.skill(slot);});
+        view=new ArenaView(a->{if(session!=null)session.steer(a);},held->{if(session!=null)session.setBoost(held);},slot->{if(session!=null)session.skill(slot);});
         Theme.Card top=new Theme.Card(new BorderLayout(0,7),Theme.PAPER,Theme.LINE,16);top.setBorder(new EmptyBorder(10,12,10,12));
         JPanel buttons=Theme.clear(new FlowLayout(FlowLayout.LEFT,7,0));
         lessons.setFont(Theme.font(14,true));lessons.getAccessibleContext().setAccessibleName("選擇練習題目");
@@ -60,7 +60,7 @@ final class PracticePanel extends JPanel implements ArenaSnapshotListener,AutoCl
     @Override public void onSnapshot(FrameState frame,int id){
         if(frame==null)return;
         FrameState.Snake me=frame.snakes().get(0);
-        facts.setText("長度 "+me.length()+" 節 · 這次玩了 "+String.format(java.util.Locale.ROOT,"%.2f",me.life().elapsedTicks()/25.0)+" 秒 · 炸彈、偷取按 Q／W／E；加速、穿透吃到就有");
+        facts.setText("<html>長度 "+me.length()+" 節 · 這次玩了 "+String.format(java.util.Locale.ROOT,"%.2f",me.life().elapsedTicks()/25.0)+" 秒 · 按住空白鍵加速會變短<br>食物加速不扣長度；炸彈、偷取按 Q／W／E</html>");
         refreshProgress();
     }
     private void refreshProgress(){

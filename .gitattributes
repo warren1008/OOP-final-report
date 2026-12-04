@@ -9,3 +9,6 @@ docs/verification/20261204-expansion/*.txt -whitespace
 # Preserve wording-review logs and visual evidence as recorded.
 docs/verification/20261204-friendly-copy/** -text whitespace=blank-at-eol,blank-at-eof,space-before-tab,cr-at-eol
 docs/verification/20261204-friendly-copy/*.txt -whitespace
+
+docs/verification/20261204-dual-boost/** -text whitespace=blank-at-eol,blank-at-eof,space-before-tab,cr-at-eol
+docs/verification/20261204-dual-boost/*.txt -whitespace
