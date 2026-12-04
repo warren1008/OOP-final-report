@@ -1,0 +1,98 @@
+[
+  {
+    "File": "src/main/java/arena/AliveState.java",
+    "SHA256": "72FAFD7B6697C051213EC6629F39584C15E1E1AF826B3CA0A367DFF4AA4E0971"
+  },
+  {
+    "File": "src/main/java/arena/ArenaClient.java",
+    "SHA256": "8C9ED298A5453E4C21334DEDD498C561443FA0B48472CEC5455C8C44058844D4"
+  },
+  {
+    "File": "src/main/java/arena/ArenaModel.java",
+    "SHA256": "0CD128BC5D731F819D02510AA4442E2A0372C45A064FD828A5BC63ECFBB719B5"
+  },
+  {
+    "File": "src/main/java/arena/ArenaPoster.java",
+    "SHA256": "18521DEBD85AAE862571EBF21D8074539FF998D7AD2030195BABC5F28F787915"
+  },
+  {
+    "File": "src/main/java/arena/ArenaServer.java",
+    "SHA256": "AC5CBF103998B910538C9448A5AACD54806BB96ECB29A9719269014A0B7959A9"
+  },
+  {
+    "File": "src/main/java/arena/ArenaSnapshotListener.java",
+    "SHA256": "48E928D7DBCCBE0D746109E4780E6B83DE3A8374506483B3BB63B136B38883E4"
+  },
+  {
+    "File": "src/main/java/arena/ArenaView.java",
+    "SHA256": "98643968F3A3A32D3405A6319A92C39C830F201E32A9369DFF71EEF4434D2634"
+  },
+  {
+    "File": "src/main/java/arena/ArenaWire.java",
+    "SHA256": "811667FE769318F7D77F5446F5159081695B71B2E60F6914EE6B1A9B3E2F5449"
+  },
+  {
+    "File": "src/main/java/arena/ArenaWorld.java",
+    "SHA256": "ADA923500DA4F126C860E3E346521454396E5BC737C4415F0A1031E719DB4837"
+  },
+  {
+    "File": "src/main/java/arena/EliminatedState.java",
+    "SHA256": "2ECDDB1FE789289EBF9751B15134969415C062BD7D1FA1B389BC31AAB9A96655"
+  },
+  {
+    "File": "src/main/java/arena/FoodGuide.java",
+    "SHA256": "067065D3ECBFA133E9771EF1B1C91647E595CB263E9C0B2CF77C29963A591C9C"
+  },
+  {
+    "File": "src/main/java/arena/FrameState.java",
+    "SHA256": "948961D66E3F27250CEF998621FB28437532A901A9512EF33A1B4B10C45B4C7E"
+  },
+  {
+    "File": "src/main/java/arena/GameAudio.java",
+    "SHA256": "5F82FD1FD9A19A2D07EC145DA8519A74D25C030ABD416178D3AC1CF38758010B"
+  },
+  {
+    "File": "src/main/java/arena/LobbyPanel.java",
+    "SHA256": "58DF567B7EB364AC18648161B6F4FEEBE0D3720CA899A44EA007D10B07307F9E"
+  },
+  {
+    "File": "src/main/java/arena/MatchPanel.java",
+    "SHA256": "4EE0D89D36E4667709A3E5873A3B519752B6212A3B5E30D9F11753E0083D3E54"
+  },
+  {
+    "File": "src/main/java/arena/PlayerMarker.java",
+    "SHA256": "F1BCA3F2352A940DBDD4FA89A6142929E3EBD17A9BF521134315AEDAA0E72EAB"
+  },
+  {
+    "File": "src/main/java/arena/PlayerState.java",
+    "SHA256": "275448136A0E364EF8BD123FF67AC24B7A84BA12F58AF66C21F8F3F45DD95D90"
+  },
+  {
+    "File": "src/main/java/arena/PracticeLesson.java",
+    "SHA256": "8C59CA296984306AD26AE2BC9B5E4F43751250E3CE85A6EF1C28690CB3D21D5E"
+  },
+  {
+    "File": "src/main/java/arena/PracticePanel.java",
+    "SHA256": "80AEFB5DA3F9D73890C73EF607DD661C2337F91CFFF3BEECDB00D49E2D400C93"
+  },
+  {
+    "File": "src/main/java/arena/PracticeSession.java",
+    "SHA256": "9FEA74163DCBFFE8C6C8658F731AC181174CFF6722AF00E3D844F4795C1E165E"
+  },
+  {
+    "File": "src/main/java/arena/SnakeArena.java",
+    "SHA256": "6EB798289F30E76656E899AC2C29E4E87E3C863F6DAAA5C71AF95F9C7C9ADC9D"
+  },
+  {
+    "File": "src/main/java/arena/SocketReadDeadline.java",
+    "SHA256": "1BB3DBBE9F79823880F7F681A5F73763D994CED94D53BD4056BD24D18BAA2F8A"
+  },
+  {
+    "File": "src/main/java/arena/TeachingPanel.java",
+    "SHA256": "B889A99454F4CB9A0868CFBE2465DBAC618FFC1AFD4774CCCA0B5D11396EEBC6"
+  },
+  {
+    "File": "src/main/java/arena/Theme.java",
+    "SHA256": "0CF4D5C4FAB074386DC8B72A33797DB63C766236421DB5969063A1A548D2272A"
+  }
+]

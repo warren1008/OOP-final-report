@@ -14,6 +14,13 @@ final class WorldFixture {
         try {Field field=target.getClass().getDeclaredField(name);field.setAccessible(true);field.set(target,value);}
         catch(ReflectiveOperationException e) {throw new AssertionError(e);}
     }
+    static void place(ArenaWorld world,int id,double x,double y,double angle,int length) throws Exception {
+        Object player=((Map<?,?>)get(world,"players")).get(id);
+        Constructor<?> ctor=Class.forName("arena.ArenaWorld$Spawn").getDeclaredConstructor(FrameState.Point.class,double.class);ctor.setAccessible(true);
+        Method reset=player.getClass().getDeclaredMethod("reset",ctor.getDeclaringClass());reset.setAccessible(true);
+        reset.invoke(player,ctor.newInstance(new FrameState.Point(x,y),angle));
+        Method resize=player.getClass().getDeclaredMethod("setLength",int.class);resize.setAccessible(true);resize.invoke(player,length);
+    }
     @SuppressWarnings("unchecked") Object player(int id) {return ((Map<Integer,?>)get(world,"players")).get(id);}
     int player(String name,double x,double y,double angle,int length) throws Exception {
         int id=world.add(name); Object player=player(id);

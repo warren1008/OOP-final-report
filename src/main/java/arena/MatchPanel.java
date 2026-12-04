@@ -11,6 +11,7 @@ import javax.swing.border.EmptyBorder;
 
 final class MatchPanel extends JPanel implements ArenaSnapshotListener, AutoCloseable {
     private final ArenaModel model = new ArenaModel();
+    private final GameAudio audio;
     private final TeachingPanel teaching = new TeachingPanel(model::listenerCount);
     private ArenaModel.Subscription teachingSubscription;
     private final List<ArenaModel.Subscription> subscriptions = new java.util.ArrayList<>();
@@ -24,12 +25,21 @@ final class MatchPanel extends JPanel implements ArenaSnapshotListener, AutoClos
     private final Theme.Button retry=new Theme.Button("再玩一次",true);
     private final Theme.Button leaveOverlay=new Theme.Button("返回大廳",false);
     private final Theme.Button roomInfo=new Theme.Button("房間資訊",false);
+    private final Theme.Button watch=new Theme.Button("觀戰",false);
+    private final JPanel watchBar=Theme.clear(new FlowLayout(FlowLayout.LEFT,6,0));
+    private final JComboBox<WatchTarget> watchTargets=new JComboBox<>();
+    private boolean spectating,updatingWatch;
     private boolean disconnected;
     private boolean opened;
 
     MatchPanel(DoubleConsumer steer, java.util.function.IntConsumer skill,
                Runnable restart, Runnable room, Runnable leave) {
+        this(steer,skill,restart,room,leave,new GameAudio());
+    }
+    MatchPanel(DoubleConsumer steer, java.util.function.IntConsumer skill,
+               Runnable restart, Runnable room, Runnable leave,GameAudio audio) {
         super(new BorderLayout(0,11));
+        this.audio=audio;
         setBackground(Theme.CANVAS);
         setBorder(new EmptyBorder(14,20,11,20));
         view=new ArenaView(steer, skill);
@@ -61,11 +71,20 @@ final class MatchPanel extends JPanel implements ArenaSnapshotListener, AutoClos
         resultText.setHorizontalAlignment(SwingConstants.CENTER);
         row.gridy++; row.insets=new Insets(5,0,18,0); box.add(resultText,row);
         JPanel actions=Theme.clear(new FlowLayout(FlowLayout.CENTER,7,0));
-        actions.add(retry); actions.add(leaveOverlay);
+        actions.add(retry); actions.add(watch);actions.add(leaveOverlay);
         row.gridy++; row.insets=new Insets(0,0,0,0); box.add(actions,row); shade.add(box);
         field.add(shade); field.add(view);
         JPanel boardColumn=Theme.clear(new BorderLayout(0,8));
         boardColumn.add(teaching,BorderLayout.NORTH); boardColumn.add(field,BorderLayout.CENTER);
+        Theme.Button backResult=new Theme.Button("返回結果",false),watchRetry=new Theme.Button("再玩",true);
+        watchTargets.setFont(Theme.font(13,false));watchTargets.setPreferredSize(new Dimension(170,30));
+        watchTargets.getAccessibleContext().setAccessibleName("選擇觀戰玩家");
+        watchBar.add(Theme.label("觀戰",13,true,Theme.INK));watchBar.add(watchTargets);watchBar.add(backResult);watchBar.add(watchRetry);
+        watchBar.setVisible(false);boardColumn.add(watchBar,BorderLayout.SOUTH);
+        watch.addActionListener(e->{audio.cue(GameAudio.Cue.CLICK);spectating=true;shade.setVisible(false);watchBar.setVisible(true);revalidate();updateWatch();});
+        backResult.addActionListener(e->{audio.cue(GameAudio.Cue.CLICK);stopWatch();shade.setVisible(true);});
+        watchRetry.addActionListener(e->{audio.cue(GameAudio.Cue.CLICK);restart.run();});
+        watchTargets.addActionListener(e->{if(!updatingWatch&&spectating){WatchTarget target=(WatchTarget)watchTargets.getSelectedItem();view.watch(target==null?null:target.id());}});
         JPanel stage=Theme.clear(new BorderLayout(14,0));
         stage.add(boardColumn,BorderLayout.CENTER); stage.add(scores,BorderLayout.EAST);
         add(stage,BorderLayout.CENTER);
@@ -76,7 +95,7 @@ final class MatchPanel extends JPanel implements ArenaSnapshotListener, AutoClos
         Theme.Button exit=new Theme.Button("離開房間",false);
         tools.add(roomInfo); tools.add(exit); toolbar.add(tools,BorderLayout.EAST);
         add(toolbar,BorderLayout.SOUTH);
-        retry.addActionListener(e->{ retry.setEnabled(false); restart.run(); });
+        retry.addActionListener(e->{ audio.cue(GameAudio.Cue.CLICK);retry.setEnabled(false); restart.run(); });
         roomInfo.addActionListener(e->{ room.run(); focusField(); });
         exit.addActionListener(e->{ leave.run(); focusField(); });
         leaveOverlay.addActionListener(e->leave.run());
@@ -88,6 +107,7 @@ final class MatchPanel extends JPanel implements ArenaSnapshotListener, AutoClos
         subscriptions.add(model.subscribe(view));
         subscriptions.add(model.subscribe(scores));
         subscriptions.add(model.subscribe(this));
+        subscriptions.add(model.subscribe(audio));
         roomLabel.setText((hosting ? "房主" : "已加入房間")+" · "+port);
     }
     boolean isTeachingVisible() { return teaching.isVisible(); }
@@ -111,26 +131,50 @@ final class MatchPanel extends JPanel implements ArenaSnapshotListener, AutoClos
         if(me==null) return;
         skillBar.update(me.alive() ? me.skills() : List.of(), me.alive() && me.boosting(),
                 Math.max(1,(me.boostUntilTick()-frame.tick()+24)/FrameState.TICKS_PER_SECOND));
-        if(!me.alive() && !shade.isVisible()) {
+        if(!me.alive()) {
+            resultText.setText("<html><div style='text-align:center'>原因："+me.life().reason()+"<br>存活 "+String.format(java.util.Locale.ROOT,"%.2f",me.life().elapsedTicks()/25.0)
+                    +" 秒 · 最高長度 "+me.life().peakLength()+" 節<br>最終長度 "+me.length()+" 節 · 本次連線重生 "+me.life().respawns()+" 次</div></html>");
+        }
+        if(!me.alive() && !shade.isVisible()&&!spectating) {
             resultTitle.setFont(Theme.latin(38,true)); resultTitle.setText("GAME OVER");
-            resultText.setText("最終長度　"+me.length()+" 節");
-            retry.setVisible(true); retry.setEnabled(true); shade.setVisible(true);
+            retry.setVisible(true);watch.setVisible(true);retry.setEnabled(true); shade.setVisible(true);
             retry.requestFocusInWindow();
-        } else if(me.alive() && shade.isVisible()) {
+        } else if(me.alive() && (shade.isVisible()||spectating)) {
+            stopWatch();
             shade.setVisible(false); view.requestFocusInWindow();
         }
+        if(spectating)updateWatch();
     }
+    private record WatchTarget(Integer id,String label) { @Override public String toString(){return label;} }
+    private void updateWatch() {
+        FrameState current=(FrameState)model.current();
+        if(current==null)return;
+        java.util.List<WatchTarget> targets=current.snakes().stream().filter(FrameState.Snake::alive)
+                .map(s->new WatchTarget(s.id(),PlayerMarker.name(s))).toList();
+        if(targets.isEmpty())targets=List.of(new WatchTarget(null,"全圖（無存活玩家）"));
+        WatchTarget selected=(WatchTarget)watchTargets.getSelectedItem();
+        boolean same=watchTargets.getItemCount()==targets.size();
+        for(int i=0;same&&i<targets.size();i++)same=targets.get(i).equals(watchTargets.getItemAt(i));
+        if(!same) {
+            updatingWatch=true;watchTargets.removeAllItems();for(WatchTarget target:targets)watchTargets.addItem(target);
+            if(selected!=null)for(WatchTarget target:targets)if(java.util.Objects.equals(target.id(),selected.id()))watchTargets.setSelectedItem(target);
+            updatingWatch=false;
+        }
+        WatchTarget target=(WatchTarget)watchTargets.getSelectedItem();view.watch(target==null?null:target.id());
+    }
+    private void stopWatch() {spectating=false;watchBar.setVisible(false);view.stopWatching();revalidate();}
     void lost(String reason) {
         boolean observed=teaching.isVisible();
         reset(); disconnected=true;
         teaching.disconnected();
         if(observed) setTeachingVisible(true);
         resultTitle.setFont(Theme.font(24,true)); resultTitle.setText("連線已中斷");
-        resultText.setText(reason); retry.setVisible(false); shade.setVisible(true); roomInfo.setEnabled(false);
+        resultText.setText(reason); retry.setVisible(false);watch.setVisible(false); shade.setVisible(true); roomInfo.setEnabled(false);
         roomLabel.setText("●  已離線"); leaveOverlay.requestFocusInWindow();
     }
     void reset() {
         opened=false;
+        stopWatch();updatingWatch=true;watchTargets.removeAllItems();updatingWatch=false;
         setTeachingVisible(false);
         model.publish(null,-1);
         for (ArenaModel.Subscription subscription : subscriptions) subscription.close();
@@ -139,7 +183,7 @@ final class MatchPanel extends JPanel implements ArenaSnapshotListener, AutoClos
         view.reset(); scores.update(null,-1); skillBar.update(List.of(), false,0); disconnected=false;
         roomInfo.setEnabled(true); shade.setVisible(false);
     }
-    @Override public void close() { reset(); model.close(); }
+    @Override public void close() { reset(); model.close();audio.close(); }
     private static final class SkillBar extends JPanel {
         private List<FrameState.Kind> inventory = List.of();
         private boolean boosting;

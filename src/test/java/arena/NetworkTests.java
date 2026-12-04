@@ -22,13 +22,13 @@ final class NetworkTests {
         int port;
         try (ArenaServer server=new ArenaServer(0)) {
             port=server.port();
-            rejection(port,ArenaWire.MAGIC,2,"previous-wire",ArenaWire.INCOMPATIBLE);
+            rejection(port,ArenaWire.MAGIC,3,"previous-wire",ArenaWire.INCOMPATIBLE);
             rejection(port,0,ArenaWire.VERSION,"magic",ArenaWire.INCOMPATIBLE);
             rejection(port,ArenaWire.MAGIC,ArenaWire.VERSION," \n ",ArenaWire.BAD_NAME);
             List<ArenaClient> clients=new ArrayList<>();
             try {
                 for(int i=0;i<5;i++) clients.add(new ArenaClient("127.0.0.1",port,"P1-"+i));
-                await(()->clients.stream().allMatch(c->c.frame()!=null&&c.frame().snakes().size()==5),"5 real clients share version-3 snapshots");
+                await(()->clients.stream().allMatch(c->c.frame()!=null&&c.frame().snakes().size()==5),"5 real clients share version-4 snapshots");
                 check(clients.stream().map(ArenaClient::id).distinct().count()==5,"unique server-assigned ids");
                 rejection(port,ArenaWire.MAGIC,ArenaWire.VERSION,"sixth",ArenaWire.ROOM_FULL);
                 ArenaClient first=clients.get(0); long tick=first.frame().tick();

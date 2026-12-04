@@ -44,7 +44,7 @@ final class ObserverTests {
             ArenaView view=(ArenaView)WorldFixture.get(panel,"view");Object scores=WorldFixture.get(panel,"scores");
             check(view instanceof ArenaSnapshotListener&&scores instanceof ArenaSnapshotListener,"actual board and scoreboard implement common Observer interface");
             for(int session=0;session<3;session++) {
-                panel.open(false,5277);check(actual.listenerCount()==3,"three real subscribers on open");
+                panel.open(false,5277);check(actual.listenerCount()==4,"four real subscribers on open");
                 FrameState f=frame(session+1,true);panel.update(f,session+1);
                 check(WorldFixture.get(view,"current")==f&&WorldFixture.get(scores,"frame")==f,"real view and scoreboard updated through Subject");
                 panel.reset();check(actual.listenerCount()==0&&WorldFixture.get(view,"current")==null&&WorldFixture.get(scores,"frame")==null,"reset clears both and detaches");

@@ -35,7 +35,7 @@ final class TeachingPanel extends Theme.Card implements ArenaSnapshotListener {
         for (JLabel label : new JLabel[]{identity, phase, tick, subscribers, age, transition}) values.add(label);
         add(values, BorderLayout.CENTER);
         JPanel explanation = Theme.clear(new GridLayout(2, 1, 0, 2));
-        explanation.add(Theme.label("TCP 快照 → ArenaModel → 棋盤／排行／狀態／觀測", 12, true, Theme.INK));
+        explanation.add(Theme.label("TCP 快照 → ArenaModel → 棋盤／排行／狀態／音效／觀測", 12, true, Theme.INK));
         explanation.add(Theme.label("生命狀態依伺服器快照；通知間隔是畫面端時間，並非網路延遲。", 11, false, Theme.MUTED));
         add(explanation, BorderLayout.SOUTH);
         getAccessibleContext().setAccessibleName("即時教學觀測面板");
@@ -68,7 +68,7 @@ final class TeachingPanel extends Theme.Card implements ArenaSnapshotListener {
     }
 
     void refreshAge() {
-        subscribers.setText("已訂閱畫面：" + listenerCount.getAsInt());
+        subscribers.setText("已訂閱元件：" + listenerCount.getAsInt());
         age.setText(hasNotification ? "距通知 " + Math.max(0, (nanoTime.getAsLong() - lastNotification) / 1_000_000) + " ms" : "距通知：—");
     }
 

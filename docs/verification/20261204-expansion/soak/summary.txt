@@ -1,0 +1,10 @@
+start=2026-12-04T09:17:26.511999+08:00
+end=2026-12-04T09:27:26.617323100+08:00
+requested_seconds=600
+elapsed_ms=600012
+clients=5
+pulse_samples=14765
+respawn_commands=[6, 2, 0, 4, 4]
+max_observed_used_heap=157379528
+result=PASS_LOCAL_TCP_ONLY
+physical_two_machine=NOT_TESTED

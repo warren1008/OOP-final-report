@@ -20,9 +20,12 @@ final class SnakeArena {
     private final JPanel pages = new JPanel(screens);
     private final JLabel status = Theme.label("遊戲大廳",13,true,Theme.PAPER);
     private final Theme.Button teachingToggle = new Theme.Button("教學觀測",false);
+    private final GameAudio audio=new GameAudio();
+    private final Theme.Button soundToggle=new Theme.Button("音效：關",false),practiceButton=new Theme.Button("練習場",false);
     private final LobbyPanel lobby = new LobbyPanel(this::connect);
     private final MatchPanel match = new MatchPanel(this::steer, this::useSkill,
-            this::respawn, this::roomDialog, this::leave);
+            this::respawn, this::roomDialog, this::leave,audio);
+    private final PracticePanel practice=new PracticePanel(audio,this::leavePractice);
     private final Timer refresh = new Timer(16,e->refresh());
     private Room room;
     private FrameState previous;
@@ -31,12 +34,12 @@ final class SnakeArena {
         window.setDefaultCloseOperation(WindowConstants.DO_NOTHING_ON_CLOSE);
         window.addWindowListener(new WindowAdapter() {
             @Override public void windowClosing(WindowEvent e) {
-                if(confirmExit()) { closeRoom(); match.close(); window.dispose(); }
+                if(confirmExit()) { practice.close();closeRoom(); match.close(); window.dispose(); }
             }
         });
         window.setIconImages(List.of(Theme.logo(32),Theme.logo(48),Theme.logo(128)));
         window.add(header(),BorderLayout.NORTH);
-        pages.add(lobby,"lobby"); pages.add(match,"match"); window.add(pages,BorderLayout.CENTER);
+        pages.add(lobby,"lobby"); pages.add(match,"match");pages.add(practice,"practice"); window.add(pages,BorderLayout.CENTER);
         Rectangle screen=GraphicsEnvironment.getLocalGraphicsEnvironment().getMaximumWindowBounds();
         window.setMinimumSize(new Dimension(Math.min(screen.width,830),Math.min(screen.height,540)));
         window.setSize(Math.min(screen.width,1140),Math.min(screen.height,720));
@@ -61,6 +64,12 @@ final class SnakeArena {
         teachingToggle.addActionListener(e -> match.setTeachingVisible(!match.isTeachingVisible()));
         match.addPropertyChangeListener("teachingVisible",e -> teachingToggle.setText(Boolean.TRUE.equals(e.getNewValue()) ? "收起觀測" : "教學觀測"));
         end.add(teachingToggle);
+        soundToggle.setFont(Theme.font(13,true));soundToggle.setToolTipText("可選提示音，預設關閉；無音效裝置時仍可遊玩。");
+        soundToggle.addActionListener(e->{audio.setMuted(!audio.muted());refreshAudioButton();audio.cue(GameAudio.Cue.CLICK);match.focusField();});
+        audio.onStatusChanged(this::refreshAudioButton);end.add(soundToggle);
+        practiceButton.setFont(Theme.font(13,true));practiceButton.addActionListener(e->{
+            if(room!=null)return;audio.cue(GameAudio.Cue.CLICK);practiceButton.setEnabled(false);practice.open();screens.show(pages,"practice");status.setText("獨立練習");
+        });end.add(practiceButton);
         JButton guide = new JButton("食物與技能");
         guide.setFont(Theme.font(13,true));
         guide.setForeground(Theme.PAPER);
@@ -68,7 +77,7 @@ final class SnakeArena {
         guide.setBorder(new EmptyBorder(2,10,2,10));
         guide.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
         guide.addActionListener(e -> {
-            FoodGuide.show(window);
+            if(practice.isShowing())practice.showGuide(window);else FoodGuide.show(window);
             match.focusField();
         });
         end.add(guide);
@@ -83,6 +92,7 @@ final class SnakeArena {
         }
     }
     private void connect(boolean hosting,String name,String address,int port) {
+        practiceButton.setEnabled(false);audio.cue(GameAudio.Cue.CLICK);
         new SwingWorker<Room,Void>() {
             @Override protected Room doInBackground() throws IOException {
                 ArenaServer server=hosting ? new ArenaServer(port) : null;
@@ -106,9 +116,11 @@ final class SnakeArena {
                     teachingToggle.setEnabled(true);
                     status.setText("房間已連線"); screens.show(pages,"match"); match.focusField(); refresh.start();
                 } catch(ExecutionException ex) {
+                    practiceButton.setEnabled(true);
                     Throwable cause=ex.getCause();
                     lobby.error(cause instanceof IOException ? cause.getMessage() : "連線失敗，請確認網路後再試。");
                 } catch(InterruptedException ex) {
+                    practiceButton.setEnabled(true);
                     Thread.currentThread().interrupt(); lobby.error("連線已取消。");
                 }
             }
@@ -138,7 +150,12 @@ final class SnakeArena {
         }
     }
     private void steer(double angle) { if(room!=null) room.client().steer(angle); }
-    private void useSkill(int slot) { if(room!=null) room.client().useSkill(slot); }
+    private void useSkill(int slot) {
+        if(room==null)return;
+        FrameState frame=room.client().frame();
+        if(frame!=null&&frame.snakes().stream().anyMatch(s->s.id()==room.client().id()&&s.alive()&&slot>=0&&slot<s.skills().size()))audio.cue(GameAudio.Cue.CLICK);
+        room.client().useSkill(slot);
+    }
     private void respawn() { if(room!=null) room.client().respawn(); }
     private void leave() {
         if(confirmExit()) {
@@ -154,8 +171,11 @@ final class SnakeArena {
     private void closeRoom() {
         refresh.stop(); match.reset(); previous=null;
         teachingToggle.setEnabled(false);
+        practiceButton.setEnabled(true);
         if(room!=null) { room.close(); room=null; }
     }
+    private void leavePractice(){screens.show(pages,"lobby");status.setText("遊戲大廳");practiceButton.setEnabled(true);}
+    private void refreshAudioButton(){soundToggle.setText(audio.muted()?"音效：關":audio.unavailable()?"音效不可用":"音效：開");}
     private void roomDialog() {
         if(room==null) return;
         boolean hosting=room.server()!=null;

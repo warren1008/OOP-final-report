@@ -7,6 +7,7 @@ import arena.FrameState.Snake;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.HashSet;
+import java.util.EnumSet;
 import java.util.Iterator;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -42,6 +43,25 @@ final class ArenaWorld {
     private final List<FrameState.Bomb> bombs = new ArrayList<>();
     private long tick;
     private int nextId = 1;
+    private PracticeLesson practiceLesson;
+
+    static ArenaWorld practice(PracticeLesson lesson) {
+        ArenaWorld world=new ArenaWorld(new Random(20261204));world.practiceLesson=lesson;
+        int id=world.add("練習玩家");Player me=world.players.get(id);
+        double start=switch(lesson){case BOOST->-160;case GHOST->-120;case BOMB->-500;case THIEF->0;};
+        me.reset(new Spawn(new Point(start,0),0));
+        if(lesson!=PracticeLesson.BOOST) {
+            Player target=world.players.get(world.add("練習目標"));
+            Point point=switch(lesson){case GHOST->new Point(80,-45);case BOMB->new Point(-250,50);default->new Point(100,80);};
+            target.reset(new Spawn(point,lesson==PracticeLesson.GHOST?-Math.PI/2:0));
+            if(lesson==PracticeLesson.BOMB){target.setLength(1);me.skills.add(FrameState.Kind.BOMB);}
+            if(lesson==PracticeLesson.THIEF){target.setLength(8);me.skills.add(FrameState.Kind.THIEF);}
+        }
+        world.food.clear();
+        if(lesson==PracticeLesson.BOOST)world.food.add(new Pellet(-100,0,0,FrameState.Kind.BOOST));
+        if(lesson==PracticeLesson.GHOST)world.food.add(new Pellet(-80,0,0,FrameState.Kind.GHOST_POWER));
+        return world;
+    }
 
     ArenaWorld() {
         this(new Random());
@@ -128,19 +148,21 @@ final class ArenaWorld {
     synchronized void step() {
         tick++;
         for (Player player : players.values()) {
-            player.advance(tick);
+            if(practiceLesson==null||player.id==1)player.advance(tick);
         }
 
         // Resolve every contact against the same positions, including simultaneous head-on hits.
         Set<Player> crashed = new HashSet<>();
-        resolveBombs(crashed);
+        Map<Player,EnumSet<FrameState.DeathCause>> reasons=new LinkedHashMap<>();
+        resolveBombs(crashed,reasons);
         for (Player player : players.values()) {
-            if (player.isAlive() && collided(player)) {
-                crashed.add(player);
+            if (player.isAlive()) {
+                EnumSet<FrameState.DeathCause> contact=collisionCauses(player);
+                if(!contact.isEmpty()) { crashed.add(player); reasons.computeIfAbsent(player,p->EnumSet.noneOf(FrameState.DeathCause.class)).addAll(contact); }
             }
         }
         for (Player player : crashed) {
-            player.eliminate();
+            player.eliminate(List.copyOf(reasons.get(player)),tick);
         }
         eatFood();
         refillFood();
@@ -149,7 +171,7 @@ final class ArenaWorld {
         }
     }
 
-    private void resolveBombs(Set<Player> crashed) {
+    private void resolveBombs(Set<Player> crashed,Map<Player,EnumSet<FrameState.DeathCause>> reasons) {
         bombs.removeIf(bomb -> tick - bomb.explodeTick() >= BLAST_ANIMATION_TICKS);
         List<FrameState.Bomb> exploding = bombs.stream().filter(bomb -> tick == bomb.explodeTick()).toList();
         if (exploding.isEmpty()) return;
@@ -167,7 +189,9 @@ final class ArenaWorld {
                     }
                 }
             }
-            if (hit == player.length) crashed.add(player);
+            if (hit == player.length) {
+                crashed.add(player);reasons.computeIfAbsent(player,p->EnumSet.noneOf(FrameState.DeathCause.class)).add(FrameState.DeathCause.BOMB);
+            }
             else if (hit > 0) player.setLength(player.length - hit);
         }
     }
@@ -177,16 +201,19 @@ final class ArenaWorld {
         for (Player player : players.values()) {
             snakes.add(new Snake(player.id, player.name, player.color, player.isAlive(),
                     player.angle, player.body.size(), player.body, player.skills,
-                    player.ghostUntilTick, player.boostUntilTick, player.boosting));
+                    player.ghostUntilTick, player.boostUntilTick, player.boosting,
+                    new FrameState.LifeRecord(Math.max(0,(player.isAlive()?tick:player.deathTick)-player.bornTick),
+                            Math.max(player.length,player.peakLength),player.respawns,player.deathCauses)));
         }
         return new FrameState(tick, RADIUS, snakes, food, bombs);
     }
 
-    private boolean collided(Player player) {
+    private EnumSet<FrameState.DeathCause> collisionCauses(Player player) {
+        EnumSet<FrameState.DeathCause> causes=EnumSet.noneOf(FrameState.DeathCause.class);
         Point head = player.body.get(0);
         double limit = RADIUS - BEAD_RADIUS;
         if (head.x() * head.x() + head.y() * head.y() >= limit * limit) {
-            return true;
+            causes.add(FrameState.DeathCause.WALL);
         }
         for (Player other : players.values()) {
             if (!other.isAlive()) {
@@ -200,11 +227,12 @@ final class ArenaWorld {
             for (int i = first; i < other.body.size(); i++) {
                 Point bead = other.body.get(i);
                 if (distanceSquared(head.x(), head.y(), bead.x(), bead.y()) <= CONTACT_SQUARED) {
-                    return true;
+                    causes.add(other==player?FrameState.DeathCause.SELF:FrameState.DeathCause.OTHER);
+                    break;
                 }
             }
         }
-        return false;
+        return causes;
     }
 
     private void eatFood() {
@@ -248,6 +276,7 @@ final class ArenaWorld {
     }
 
     private void refillFood() {
+        if(practiceLesson!=null)return;
         FrameState.Kind[] kinds = FrameState.Kind.values();
         int[] counts = new int[kinds.length];
         for (Pellet pellet : food) counts[pellet.kind().ordinal()]++;
@@ -296,6 +325,8 @@ final class ArenaWorld {
             }
         }
         player.reset(best);
+        if(player.spawned) player.respawns++;
+        player.spawned=true; player.bornTick=tick; player.deathTick=tick;
         // A small first meal lies in sight and gives a new player a reason to steer.
         for (int i = 0; i < 3 && food.size() < MAX_FOOD; i++) {
             double angle = best.angle + i * 0.08;
@@ -348,6 +379,10 @@ final class ArenaWorld {
         long boostUntilTick;
         long stepTick;
         boolean boosting;
+        long bornTick,deathTick;
+        int peakLength=INITIAL_LENGTH,respawns;
+        boolean spawned;
+        List<FrameState.DeathCause> deathCauses=List.of();
         private PlayerState state = EliminatedState.INSTANCE;
 
         Player(int id, String name, int color) {
@@ -362,6 +397,11 @@ final class ArenaWorld {
         void useSkill(ArenaWorld world, int slot) { state.useSkill(world, this, slot); }
         void respawn(ArenaWorld world) { state.respawn(world, this); }
         void eliminate() {
+            eliminate(List.of(),stepTick);
+        }
+        void eliminate(List<FrameState.DeathCause> causes,long tick) {
+            if(!isAlive()) return;
+            deathCauses=List.copyOf(causes);deathTick=tick;
             state = EliminatedState.INSTANCE;
             state.enter(this);
         }
@@ -369,6 +409,7 @@ final class ArenaWorld {
         void reset(Spawn spawn) {
             state = AliveState.INSTANCE;
             length = INITIAL_LENGTH;
+            peakLength=INITIAL_LENGTH;deathCauses=List.of();
             boostUntilTick = 0;
             boosting = false;
             ghostUntilTick = 0;
@@ -388,6 +429,7 @@ final class ArenaWorld {
 
         void setLength(int requested) {
             length = Math.max(1, Math.min(MAX_LENGTH, requested));
+            peakLength=Math.max(peakLength,length);
             sampleBody();
         }
 

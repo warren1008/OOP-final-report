@@ -50,6 +50,7 @@ final class GuiLifecycleTests {
         if(arena==null)return;
         ui(()->{try {
             if(window(arena).isDisplayable()){
+                ((PracticePanel)get(arena,"practice")).close();
                 Method close=SnakeArena.class.getDeclaredMethod("closeRoom");close.setAccessible(true);close.invoke(arena);
                 panel(arena).close();window(arena).dispose();
             }
@@ -67,8 +68,8 @@ final class GuiLifecycleTests {
             await(()->ui(()->client(visitor)!=null&&get(visitor,"previous") instanceof FrameState f&&f.snakes().size()==2),"two live standard lobbies display shared TCP room");
             capture(host,output.resolve("host-two-players.png"));capture(visitor,output.resolve("guest-two-players.png"));
             ui(()->{button(window(visitor).getContentPane(),"教學觀測").doClick();return null;});
-            check(ui(()->((ArenaModel)get(panel(visitor),"model")).listenerCount()==4
-                    &&((Timer)get(get(panel(visitor),"teaching"),"clock")).isRunning()),"live teaching toggle adds fourth Observer and starts visible clock");
+            check(ui(()->((ArenaModel)get(panel(visitor),"model")).listenerCount()==5
+                    &&((Timer)get(get(panel(visitor),"teaching"),"clock")).isRunning()),"live teaching toggle adds fifth Observer and starts visible clock");
             capture(visitor,output.resolve("guest-teaching.png"));
             try(ArenaClient extraA=new ArenaClient("127.0.0.1",port,"同名玩家");
                 ArenaClient extraB=new ArenaClient("127.0.0.1",port,"同名玩家");
@@ -79,8 +80,8 @@ final class GuiLifecycleTests {
             }
             await(()->ui(()->get(visitor,"previous") instanceof FrameState f&&f.snakes().size()==2),"temporary identity/size clients release their room slots");
             ui(()->{window(visitor).setSize(1140,720);button(window(visitor).getContentPane(),"收起觀測").doClick();return null;});
-            check(ui(()->((ArenaModel)get(panel(visitor),"model")).listenerCount()==3
-                    &&!((Timer)get(get(panel(visitor),"teaching"),"clock")).isRunning()),"live hide returns to three observers and stops clock");
+            check(ui(()->((ArenaModel)get(panel(visitor),"model")).listenerCount()==4
+                    &&!((Timer)get(get(panel(visitor),"teaching"),"clock")).isRunning()),"live hide returns to four observers and stops clock");
             ArenaClient guestClient=ui(()->client(visitor));
             ArenaServer liveServer=ui(()->(ArenaServer)get(get(host,"room"),"server"));
             ArenaWorld liveWorld=(ArenaWorld)get(liveServer,"world");
@@ -99,13 +100,27 @@ final class GuiLifecycleTests {
             long effectTick=guestClient.frame().tick();
             await(()->guestClient.frame().tick()>=effectTick+6,"controlled food snapshot reaches animated camera before capture");
             capture(visitor,output.resolve("guest-food-effects.png"));
-            check(ui(()->((ArenaModel)get(panel(visitor),"model")).listenerCount())==3,"real connected room has three subscriptions");
+            int hostId=ui(()->client(host).id());
+            synchronized(liveWorld) {
+                WorldFixture.place(liveWorld,hostId,-400,0,Math.PI/2,12);
+                WorldFixture.place(liveWorld,guestClient.id(),1038,0,0,4);
+            }
+            await(()->ui(()->get(visitor,"previous") instanceof FrameState f&&f.snakes().stream().anyMatch(s->s.id()==guestClient.id()&&!s.alive())),"live server wall collision reaches result GUI");
+            check(ui(()->((JLabel)get(panel(visitor),"resultText")).getText().contains("撞到邊界")&&((JLabel)get(panel(visitor),"resultText")).getText().contains("最高長度")),"live death cause and lifetime record are visible");
+            capture(visitor,output.resolve("guest-life-result.png"));
+            int beforeRespawn=guestClient.frame().snakes().stream().filter(s->s.id()==guestClient.id()).findFirst().orElseThrow().life().respawns();
+            ui(()->{button(panel(visitor),"觀戰").doClick();return null;});
+            check(ui(()->(boolean)get(panel(visitor),"spectating")&&get(view(visitor),"watchedId").equals(hostId)),"live dead client watches existing host without a new connection");
+            capture(visitor,output.resolve("guest-spectating.png"));
+            ui(()->{button(panel(visitor),"再玩").doClick();return null;});
+            await(()->ui(()->!(boolean)get(panel(visitor),"spectating")&&client(visitor).frame().snakes().stream().anyMatch(s->s.id()==guestClient.id()&&s.alive()&&s.life().respawns()==beforeRespawn+1)),"live respawn exits watching and increments authoritative count");
+            check(ui(()->((ArenaModel)get(panel(visitor),"model")).listenerCount())==4,"real connected room has four subscriptions");
             ui(()->{button(panel(visitor),"離開房間").doClick();return null;});
             await(()->ui(()->get(host,"previous") instanceof FrameState f&&f.snakes().size()==1),"GUI leave reaches host before reconnect");
             check(ui(()->client(visitor)==null&&((ArenaModel)get(panel(visitor),"model")).listenerCount()==0),"GUI leave clears room and observers without closing window");
             ui(()->{form(visitor,"GUI-Guest",port,false);return null;});
             await(()->ui(()->client(visitor)!=null&&get(visitor,"previous") instanceof FrameState f&&f.snakes().size()==2),"GUI reconnect displays shared room");
-            check(ui(()->client(visitor).id()!=guestClient.id()&&((ArenaModel)get(panel(visitor),"model")).listenerCount()==3),"GUI reconnect has new identity and exactly three fresh subscriptions");
+            check(ui(()->client(visitor).id()!=guestClient.id()&&((ArenaModel)get(panel(visitor),"model")).listenerCount()==4),"GUI reconnect has new identity and exactly four fresh subscriptions");
             capture(visitor,output.resolve("guest-reconnected.png"));
             ui(()->{window(visitor).dispatchEvent(new WindowEvent(window(visitor),WindowEvent.WINDOW_CLOSING));return null;});
             await(()->ui(()->get(host,"previous") instanceof FrameState f && f.snakes().size()==1),"guest close reaches host's displayed snapshot before closing host");
@@ -115,5 +130,27 @@ final class GuiLifecycleTests {
             try(ServerSocket rebound=new ServerSocket()){rebound.setReuseAddress(true);rebound.bind(new InetSocketAddress(port));check(rebound.isBound(),"GUI close releases server listener");}
             System.out.println("PASS P4 live Swing: two standard form actions, automatic food buffs and no Space game binding, actual close events and observer cleanup; screenshots="+output.toAbsolutePath());
         } finally {cleanup(guest);cleanup(host);}
+        practice(output);
+    }
+    static void practice(Path output) throws Exception {
+        SnakeArena trainer=ui(SnakeArena::new);
+        try {
+            ui(()->{button(window(trainer).getContentPane(),"練習場").doClick();return null;});
+            PracticePanel practice=ui(()->(PracticePanel)get(trainer,"practice"));
+            check(ui(()->client(trainer)==null&&((ArenaModel)get(practice,"model")).listenerCount()==3&&!((Timer)get(practice,"timer")).isRunning()),"practice preview is isolated, paused and has its own observers");
+            capture(trainer,output.resolve("practice-preview.png"));
+            ui(()->{button(practice,"開始本題").doClick();return null;});
+            await(()->ui(()->((PracticeSession)get(practice,"session")).complete()),"live practice automatically completes boost checkpoint");
+            check(ui(()->!((Timer)get(practice,"timer")).isRunning()&&((JButton)get(practice,"next")).isEnabled()),"completed lesson stops timer and enables next");
+            capture(trainer,output.resolve("practice-complete.png"));
+            ui(()->{((JComboBox<?>)get(practice,"lessons")).setSelectedItem(PracticeLesson.THIEF);button(practice,"開始本題").doClick();ObserverTests.key((ArenaView)get(practice,"view"),KeyEvent.VK_Q,false);ObserverTests.key((ArenaView)get(practice,"view"),KeyEvent.VK_Q,true);return null;});
+            await(()->ui(()->((PracticeSession)get(practice,"session")).complete()),"live Q input completes thief lesson through real world logic");
+            ui(()->{button(practice,"返回大廳").doClick();return null;});
+            check(ui(()->!((Timer)get(practice,"timer")).isRunning()&&((ArenaModel)get(practice,"model")).listenerCount()==0&&get(practice,"session")==null),"leaving practice clears timer, world and subscriptions");
+            ui(()->{button(window(trainer).getContentPane(),"音效：關").doClick();return null;});
+            check(ui(()->!((GameAudio)get(trainer,"audio")).muted()),"sound toggle enables optional backend even if device is unavailable");
+            ui(()->{((JButton)get(trainer,"soundToggle")).doClick();window(trainer).dispatchEvent(new WindowEvent(window(trainer),WindowEvent.WINDOW_CLOSING));return null;});
+            check(ui(()->!window(trainer).isDisplayable()),"practice client closes with sound resources cleaned");
+        } finally {cleanup(trainer);}
     }
 }

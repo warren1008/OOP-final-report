@@ -9,7 +9,7 @@ import java.util.Arrays;
 
 final class ArenaWire {
     static final int MAGIC = 0x534E4B41;
-    static final int VERSION = 3;
+    static final int VERSION = 4;
     static final int JOINED = 1, ROOM_FULL = 2, BAD_NAME = 3, INCOMPATIBLE = 4;
     static final int STEER = 1, ACTION_BATCH = 2, HEARTBEAT = 3;
     static final int RESPAWN = 0, FIRST_SKILL = 3;
@@ -100,6 +100,9 @@ final class ArenaWire {
                 out.writeLong(snake.ghostUntilTick());
                 out.writeLong(snake.boostUntilTick());
                 out.writeBoolean(snake.boosting());
+                out.writeLong(snake.life().elapsedTicks());out.writeInt(snake.life().peakLength());out.writeInt(snake.life().respawns());
+                out.writeByte(snake.life().causes().size());
+                for(var cause:snake.life().causes())out.writeByte(cause.ordinal());
             }
             out.writeInt(frame.food().size());
             for (var pellet : frame.food()) {
@@ -159,8 +162,17 @@ final class ArenaWire {
             long boostUntilTick = in.readLong();
             boolean boosting = in.readBoolean();
             if (boostUntilTick < 0 || boosting != (alive && boostUntilTick > 0 && boostUntilTick >= tick)) throw invalidFrame();
+            long elapsed=in.readLong();int peak=in.readInt(),respawns=in.readInt(),causeCount=in.readUnsignedByte();
+            if(elapsed<0||elapsed>tick||peak<length||peak>100_000||respawns<0||causeCount>4)throw invalidFrame();
+            var causes=new ArrayList<FrameState.DeathCause>();
+            for(int c=0;c<causeCount;c++) {
+                int code=in.readUnsignedByte();
+                if(code>=FrameState.DeathCause.values().length||causes.contains(FrameState.DeathCause.values()[code]))throw invalidFrame();
+                causes.add(FrameState.DeathCause.values()[code]);
+            }
+            if(alive&&!causes.isEmpty())throw invalidFrame();
             snakes.add(new FrameState.Snake(id, name, color, alive, angle, length, body,
-                    skills, ghostUntilTick, boostUntilTick, boosting));
+                    skills, ghostUntilTick, boostUntilTick, boosting,new FrameState.LifeRecord(elapsed,peak,respawns,causes)));
         }
         int items = count(in, 20_000);
         var food = new ArrayList<FrameState.Pellet>(items);

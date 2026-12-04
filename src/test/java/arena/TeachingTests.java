@@ -32,13 +32,13 @@ final class TeachingTests {
             ArenaModel model=(ArenaModel)WorldFixture.get(panel,"model");
             TeachingPanel actual=(TeachingPanel)WorldFixture.get(panel,"teaching");
             panel.open(false,5277); panel.update(frame(1,true,7),7);
-            check(!panel.isTeachingVisible()&&model.listenerCount()==3,"teaching is opt-in with existing three real observers");
+            check(!panel.isTeachingVisible()&&model.listenerCount()==4,"teaching is opt-in with existing four real observers");
             for(int n=0;n<3;n++) {
                 panel.setTeachingVisible(true); panel.setTeachingVisible(true);
-                check(model.listenerCount()==4&&text(actual,"identity").contains("#7"),"show attaches exactly one real observer and reads latest identity");
-                check(text(actual,"subscribers").endsWith("4"),"visible count includes actual teaching subscriber");
+                check(model.listenerCount()==5&&text(actual,"identity").contains("#7"),"show attaches exactly one real observer and reads latest identity");
+                check(text(actual,"subscribers").endsWith("5"),"visible count includes actual teaching subscriber");
                 panel.setTeachingVisible(false);
-                check(model.listenerCount()==3&&!((Timer)WorldFixture.get(actual,"clock")).isRunning(),"hide detaches teaching and stops clock without removing game observers");
+                check(model.listenerCount()==4&&!((Timer)WorldFixture.get(actual,"clock")).isRunning(),"hide detaches teaching and stops clock without removing game observers");
             }
             panel.setTeachingVisible(true);panel.lost("test EOF");
             check(panel.isTeachingVisible()&&model.listenerCount()==0&&text(actual,"subscribers").endsWith("0"),"visible disconnected teaching has zero subscriptions");

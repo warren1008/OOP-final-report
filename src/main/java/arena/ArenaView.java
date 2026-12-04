@@ -49,6 +49,9 @@ final class ArenaView extends JPanel implements ArenaSnapshotListener {
     private double cameraY;
     private double blendNanos = TICK_NANOS;
     private boolean aiming;
+    private boolean watching;
+    private Integer watchedId;
+    private FrameState.Point practiceGoal;
     private int mouseX;
     private int mouseY;
 
@@ -134,6 +137,7 @@ final class ArenaView extends JPanel implements ArenaSnapshotListener {
         previous = null;
         player = null;
         myId = -1;
+        watching=false;watchedId=null;practiceGoal=null;
         cameraX = cameraY = 0;
         clearInput();
         repaint();
@@ -143,6 +147,22 @@ final class ArenaView extends JPanel implements ArenaSnapshotListener {
         aiming = false;
         pressed.clear();
         lastHeading = Double.NaN;
+    }
+    void watch(Integer id) {
+        boolean changed=!watching||!java.util.Objects.equals(watchedId,id);
+        watching=true;watchedId=id;clearInput();
+        FrameState.Snake target=focusSnake();
+        if(changed) {
+            cameraX=target==null?0:target.body().get(0).x();cameraY=target==null?0:target.body().get(0).y();
+        }
+        repaint();
+    }
+    void stopWatching() { watching=false;watchedId=null;clearInput(); }
+    void practiceGoal(FrameState.Point point) { practiceGoal=point;repaint(); }
+    private FrameState.Snake focusSnake() {
+        if(!watching)return player;
+        FrameState.Snake target=watchedId==null?null:snakeWithId(current,watchedId);
+        return target!=null&&target.alive()&&!target.body().isEmpty()?target:null;
     }
 
     private void bindKey(int key, boolean released) {
@@ -192,9 +212,10 @@ final class ArenaView extends JPanel implements ArenaSnapshotListener {
         long now = System.nanoTime();
         double elapsed = Math.min(0.10, (now - animatedAt) / 1.0e9);
         animatedAt = now;
-        if (player != null && !player.body().isEmpty()) {
-            FrameState.Snake old = interpolationSource(player);
-            FrameState.Point head = pointAt(player, old, 0, blend(now));
+        FrameState.Snake focus=focusSnake();
+        if (focus != null && !focus.body().isEmpty()) {
+            FrameState.Snake old = interpolationSource(focus);
+            FrameState.Point head = pointAt(focus, old, 0, blend(now));
             double follow = 1 - Math.exp(-elapsed * 15);
             cameraX += (head.x() - cameraX) * follow;
             cameraY += (head.y() - cameraY) * follow;
@@ -214,6 +235,7 @@ final class ArenaView extends JPanel implements ArenaSnapshotListener {
     }
 
     private double zoom() {
+        if(watching&&focusSnake()==null&&current!=null)return Math.min(getWidth(),getHeight())/(current.radius()*2+80);
         return Math.max(0.98, Math.min(1.65, Math.min(getWidth() / 570.0, getHeight() / 420.0)));
     }
 
@@ -251,6 +273,11 @@ final class ArenaView extends JPanel implements ArenaSnapshotListener {
             g.scale(zoom, zoom);
             g.translate(-cameraX, -cameraY);
             paintField(g, viewport, current == null ? 1050 : current.radius());
+            if(practiceGoal!=null) {
+                g.setColor(new Color(0x247E70));g.setStroke(new BasicStroke(2));
+                g.draw(new Ellipse2D.Double(practiceGoal.x()-22,practiceGoal.y()-22,44,44));
+                g.setFont(Theme.font(13,true));g.drawString("目標",(float)practiceGoal.x()-13,(float)practiceGoal.y()-28);
+            }
             if (current == null) return;
             double t = blend(System.nanoTime());
             if (player != null && player.alive() && !player.body().isEmpty()

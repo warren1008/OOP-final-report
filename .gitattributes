@@ -1,3 +1,7 @@
 docs/verification/20261204-standalone/** -text whitespace=blank-at-eol,blank-at-eof,space-before-tab,cr-at-eol
 # Preserve raw command-output blanks in failure and timing records.
 docs/verification/20261204-standalone/*.txt -whitespace
+
+# Preserve expansion evidence exactly as collected.
+docs/verification/20261204-expansion/** -text whitespace=blank-at-eol,blank-at-eof,space-before-tab,cr-at-eol
+docs/verification/20261204-expansion/*.txt -whitespace

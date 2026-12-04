@@ -17,14 +17,14 @@ final class ProtocolTests {
         FrameState empty=new FrameState(42,1050,List.of(),List.of(),List.of());
         check(Arrays.equals(ArenaWire.encode(empty),golden),"fixed big-endian empty-frame fixture");
         check(ArenaWire.readFrame(input(golden)).equals(empty),"read fixed peer fixture");
-        // Fixed independent VERSION 3 snake layout, including the new boostUntilTick field.
+        // Fixed independent VERSION 4 snake layout, including effect deadlines and life metadata.
         byte[] boostGolden=HexFormat.of().parseHex(String.join("",
                 "0000000000000001","4090680000000000","00000001","00000001","000141","00000000","01",
                 "0000000000000000","00000001","00000001","0000000000000000","0000000000000000",
-                "00","0000000000000000","00000000000000fa","01","00000000","00000000"));
+                "00","0000000000000000","00000000000000fa","01","0000000000000000","00000001","00000000","00","00000000","00000000"));
         FrameState boosted=new FrameState(1,1050,List.of(new FrameState.Snake(1,"A",0,true,0,1,List.of(new FrameState.Point(0,0)),List.of(),0,250,true)),List.of());
-        check(Arrays.equals(ArenaWire.encode(boosted),boostGolden),"fixed V3 boost deadline byte layout");
-        check(ArenaWire.readFrame(input(boostGolden)).equals(boosted),"fixed V3 boost frame decodes independently");
+        check(Arrays.equals(ArenaWire.encode(boosted),boostGolden),"fixed V4 boost deadline byte layout");
+        check(ArenaWire.readFrame(input(boostGolden)).equals(boosted),"fixed V4 boost frame decodes independently");
         var body=new ArrayList<>(List.of(new FrameState.Point(1.25,-2.5)));
         var skills=new ArrayList<>(List.of(FrameState.Kind.BOMB,FrameState.Kind.THIEF));
         var snake=new FrameState.Snake(7,"甲😀",2,true,.7,1,body,skills,300,340,true);

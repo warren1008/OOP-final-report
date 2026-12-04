@@ -41,6 +41,7 @@ final class ArenaModel implements AutoCloseable {
     }
 
     int listenerCount() { requireEdt(); return listeners.size(); }
+    FrameState current() { requireEdt();return current; }
 
     @Override public void close() {
         requireEdt();
