@@ -21,7 +21,7 @@ final class SnakeArena {
     private final JLabel status = Theme.label("遊戲大廳",13,true,Theme.PAPER);
     private final Theme.Button teachingToggle = new Theme.Button("教學觀測",false);
     private final LobbyPanel lobby = new LobbyPanel(this::connect);
-    private final MatchPanel match = new MatchPanel(this::steer, this::boost, this::useSkill,
+    private final MatchPanel match = new MatchPanel(this::steer, this::useSkill,
             this::respawn, this::roomDialog, this::leave);
     private final Timer refresh = new Timer(16,e->refresh());
     private Room room;
@@ -138,7 +138,6 @@ final class SnakeArena {
         }
     }
     private void steer(double angle) { if(room!=null) room.client().steer(angle); }
-    private void boost(boolean held) { if(room!=null) room.client().setBoost(held); }
     private void useSkill(int slot) { if(room!=null) room.client().useSkill(slot); }
     private void respawn() { if(room!=null) room.client().respawn(); }
     private void leave() {

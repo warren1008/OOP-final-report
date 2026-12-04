@@ -132,7 +132,7 @@ final class LobbyPanel extends JPanel {
         Theme.Card strip=new Theme.Card(new GridLayout(1,3,0,0),Theme.PAPER,Theme.LINE,16);
         strip.setPreferredSize(new Dimension(0,64));
         strip.add(tip(0,"控制方向","移動滑鼠或按方向鍵"));
-        strip.add(tip(1,"消耗長度加速","按住空白鍵，每秒消耗 1 節"));
+        strip.add(tip(1,"食物立即生效","加速與穿透，吃到維持 10 秒"));
         strip.add(tip(2,"釋放技能","按 Q、W、E 使用對應欄位"));
         return strip;
     }

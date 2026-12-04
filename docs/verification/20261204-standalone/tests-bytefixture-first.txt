@@ -1,0 +1,14 @@
+BUILD standalone Arena; JDK C:\Program Files\Java\jdk-25.0.2; --release 17; 20 production files
+CLASSPATH C:\Users\User\Desktop\貪吃蛇\output\standalone\Arena-WARREN1008-20261204\build\arena\runs\20261204-083604-335-4ad38526\classes
+START Standalone Arena wire V3 2026-12-04T08:36:10.427795500+08:00
+Exception in thread "main" java.lang.AssertionError: fixed V3 boost deadline byte layout
+	at arena.TestSupport.check(TestSupport.java:8)
+	at arena.ProtocolTests.run(ProtocolTests.java:23)
+	at arena.ArenaTests.main(ArenaTests.java:6)
+Tests failed: 1
+At C:\Users\User\Desktop\貪吃蛇\output\standalone\Arena-WARREN1008-20261204\build.ps1:31 char:33
++         if($LASTEXITCODE -ne 0){throw "Tests failed: $LASTEXITCODE"}
++                                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : OperationStopped: (Tests failed: 1:String) [], RuntimeException
+    + FullyQualifiedErrorId : Tests failed: 1
+ 

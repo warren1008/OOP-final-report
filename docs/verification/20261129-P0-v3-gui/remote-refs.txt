@@ -1,4 +1,0 @@
-35ef28db67bccc3b88ab0f242fafdbdc1b9c6113	refs/heads/main
-1773a44be3c6766365b595a85804616ace1ce819	refs/heads/prototype/multiplayer-20261105
-ceb69fcf90d8bea69b1564a28019d7cadec6d0df	refs/tags/prototype-20261105
-1773a44be3c6766365b595a85804616ace1ce819	refs/tags/prototype-20261105^{}

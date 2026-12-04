@@ -1,4 +1,3 @@
-# Preserve P0 evidence bytes so recorded SHA-256 values survive checkout.
-docs/verification/20261129-P0-v3-gui/** -text
-# Preserve teaching screenshots, logs and recorded evidence hashes across checkouts.
-docs/verification/20261203-teaching/** -text whitespace=blank-at-eol,blank-at-eof,space-before-tab,cr-at-eol
+docs/verification/20261204-standalone/** -text whitespace=blank-at-eol,blank-at-eof,space-before-tab,cr-at-eol
+# Preserve raw command-output blanks in failure and timing records.
+docs/verification/20261204-standalone/*.txt -whitespace

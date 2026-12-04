@@ -1,1 +1,0 @@
-Server started on port 12345; PING=2s; timeout=10s.

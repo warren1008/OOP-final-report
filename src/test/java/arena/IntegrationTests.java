@@ -12,7 +12,7 @@ final class IntegrationTests {
         long ms=elapsed(start);check(ms>=minimum&&ms<maximum,label+" "+ms+"ms");System.out.println("TIMING "+label+" "+ms+"ms");
     }
     static DataInputStream join(Socket socket,String name) throws Exception {
-        var out=new DataOutputStream(socket.getOutputStream());out.writeInt(ArenaWire.MAGIC);out.writeShort(2);out.writeUTF(name);out.flush();
+        var out=new DataOutputStream(socket.getOutputStream());out.writeInt(ArenaWire.MAGIC);out.writeShort(ArenaWire.VERSION);out.writeUTF(name);out.flush();
         var in=new DataInputStream(socket.getInputStream());check(in.readUnsignedByte()==1,"raw peer joined");in.readInt();return in;
     }
     static void eofFrames(DataInputStream input) throws Exception {
@@ -24,7 +24,7 @@ final class IntegrationTests {
     }
     static void malformedFrames() throws Exception {
         var point=List.of(new FrameState.Point(0,0));
-        FrameState.Snake valid=new FrameState.Snake(1,"one",0,true,0,1,point,List.of(),0,false);
+        FrameState.Snake valid=new FrameState.Snake(1,"one",0,true,0,1,point,List.of(),0,0,false);
         List<FrameState> invalid=new ArrayList<>();
         invalid.add(new FrameState(-1,1050,List.of(),List.of()));
         for(var s:List.of(
@@ -32,8 +32,11 @@ final class IntegrationTests {
                 new FrameState.Snake(1,"color",5,true,0,1,point),
                 new FrameState.Snake(1,"length",0,true,0,2,point),
                 new FrameState.Snake(1,"nan",0,true,Double.NaN,1,point),
-                new FrameState.Snake(1,"ghost",0,true,0,1,point,List.of(),-1,false),
-                new FrameState.Snake(1,"skill",0,true,0,1,point,List.of(FrameState.Kind.NORMAL),0,false))) {
+                new FrameState.Snake(1,"ghost",0,true,0,1,point,List.of(),-1,0,false),
+                new FrameState.Snake(1,"skill",0,true,0,1,point,List.of(FrameState.Kind.NORMAL),0,0,false),
+                new FrameState.Snake(1,"ghost inventory",0,true,0,1,point,List.of(FrameState.Kind.GHOST_POWER),0,0,false),
+                new FrameState.Snake(1,"boost expiry",0,true,0,1,point,List.of(),0,-1,false),
+                new FrameState.Snake(1,"boost flag",0,true,0,1,point,List.of(),0,0,true))) {
             invalid.add(new FrameState(0,1050,List.of(s),List.of()));
         }
         invalid.add(new FrameState(0,1050,List.of(valid,valid),List.of()));
@@ -48,7 +51,7 @@ final class IntegrationTests {
             try(Socket peer=NetworkTests.socket(server.port())) {
                 DataInputStream input=join(peer,"queue");await(()->watcher.frame()!=null&&watcher.frame().snakes().size()==2,"queued peer visible");
                 synchronized(world) {
-                    var out=new DataOutputStream(peer.getOutputStream());byte[] batch=new byte[128];Arrays.fill(batch,(byte)1);
+                    var out=new DataOutputStream(peer.getOutputStream());byte[] batch=new byte[128];Arrays.fill(batch,(byte)3);
                     ArenaWire.writeActions(out,batch);ArenaWire.writeActions(out,batch);out.flush();eofFrames(input);
                 }
             }
@@ -64,7 +67,7 @@ final class IntegrationTests {
                 DataInputStream input=join(bad,"bad angle");var out=new DataOutputStream(bad.getOutputStream());out.writeByte(1);out.writeDouble(Double.NaN);out.flush();eofFrames(input);
             }
             try(Socket bad=NetworkTests.socket(server.port())) {
-                var out=new DataOutputStream(bad.getOutputStream());out.writeInt(ArenaWire.MAGIC);out.writeShort(2);out.writeShort(1);out.writeByte(255);out.flush();
+                var out=new DataOutputStream(bad.getOutputStream());out.writeInt(ArenaWire.MAGIC);out.writeShort(ArenaWire.VERSION);out.writeShort(1);out.writeByte(255);out.flush();
                 check(bad.getInputStream().read()==-1,"malformed modified UTF handshake closed");
             }
         }
@@ -88,7 +91,7 @@ final class IntegrationTests {
     static void slowReader() throws Exception {
         try(ArenaServer server=new ArenaServer(0);Socket slow=new Socket()) {
             slow.setReceiveBufferSize(1024);slow.connect(new InetSocketAddress("127.0.0.1",server.port()));slow.setSoTimeout(3000);
-            var out=new DataOutputStream(slow.getOutputStream());out.writeInt(ArenaWire.MAGIC);out.writeShort(2);out.writeUTF("slow");out.flush();
+            var out=new DataOutputStream(slow.getOutputStream());out.writeInt(ArenaWire.MAGIC);out.writeShort(ArenaWire.VERSION);out.writeUTF("slow");out.flush();
             var input=new DataInputStream(slow.getInputStream());check(input.readUnsignedByte()==1,"slow peer joined");int id=input.readInt();
             try(ArenaClient fast=new ArenaClient("127.0.0.1",server.port(),"fast")) {
                 ArenaWorld world=(ArenaWorld)WorldFixture.get(server,"world");
@@ -108,7 +111,7 @@ final class IntegrationTests {
         try(ArenaServer server=new ArenaServer(0);Socket slow=NetworkTests.socket(server.port())) {
             slow.setSoTimeout(7000);AtomicBoolean stop=new AtomicBoolean();long start=System.nanoTime();
             Thread drip=ArenaWire.daemon("test-handshake-drip",()->{
-                try {var out=new DataOutputStream(slow.getOutputStream());out.writeInt(ArenaWire.MAGIC);out.writeShort(2);out.writeShort(100);out.flush();
+                try {var out=new DataOutputStream(slow.getOutputStream());out.writeInt(ArenaWire.MAGIC);out.writeShort(ArenaWire.VERSION);out.writeShort(100);out.flush();
                     while(!stop.get()){out.writeByte('A');out.flush();Thread.sleep(400);}}
                 catch(Exception ignored){}
             });drip.start();

@@ -5,7 +5,7 @@ final class EliminatedState implements PlayerState {
     private EliminatedState() {}
     @Override public boolean isAlive() { return false; }
     @Override public void enter(ArenaWorld.Player player) {
-        player.boostHeld = false;
+        player.boostUntilTick = 0;
         player.boosting = false;
         player.ghostUntilTick = 0;
     }

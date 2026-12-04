@@ -1,5 +1,0 @@
-First precheck: fresh archive had no .git or build, but bytewise comparison to Git blobs failed with AssertionError.
-Git archive applies working-tree CRLF conversion under this repository configuration.
-All 18 Java files were checked again: only CRLF/LF differ; normalized content equals the committed candidate.
-No production source was edited and the ongoing clean-source build/test remains valid.
-Files with line-ending-only difference: 18

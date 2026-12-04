@@ -82,13 +82,23 @@ final class GuiLifecycleTests {
             check(ui(()->((ArenaModel)get(panel(visitor),"model")).listenerCount()==3
                     &&!((Timer)get(get(panel(visitor),"teaching"),"clock")).isRunning()),"live hide returns to three observers and stops clock");
             ArenaClient guestClient=ui(()->client(visitor));
-            ui(()->{ObserverTests.key(view(visitor),KeyEvent.VK_SPACE,false);return null;});
-            await(()->guestClient.frame().snakes().stream().anyMatch(s->s.id()==guestClient.id()&&s.boosting()),"live GUI binding sends held BOOST_ON through TCP");
-            long startTick=guestClient.frame().tick();
-            await(()->guestClient.frame().tick()>=startTick+26,"live hold lasts over one simulated second");
-            capture(visitor,output.resolve("guest-held-boost.png"));
-            ui(()->{ArenaView v=view(visitor);for(FocusListener listener:v.getFocusListeners())listener.focusLost(new FocusEvent(v,FocusEvent.FOCUS_LOST));return null;});
-            await(()->guestClient.frame().snakes().stream().anyMatch(s->s.id()==guestClient.id()&&!s.boosting()),"live focus callback sends BOOST_OFF through TCP");
+            ArenaServer liveServer=ui(()->(ArenaServer)get(get(host,"room"),"server"));
+            ArenaWorld liveWorld=(ArenaWorld)get(liveServer,"world");
+            synchronized(liveWorld) {
+                int id=guestClient.id();
+                @SuppressWarnings("unchecked") java.util.Map<Integer,ArenaWorld.Player> players=(java.util.Map<Integer,ArenaWorld.Player>)get(liveWorld,"players");
+                players.get(id).eliminate(); liveWorld.respawn(id);
+                FrameState.Snake me=liveWorld.snapshot().snakes().stream().filter(x->x.id()==id).findFirst().orElseThrow();
+                @SuppressWarnings("unchecked") java.util.List<FrameState.Pellet> meals=(java.util.List<FrameState.Pellet>)get(liveWorld,"food");
+                meals.clear();FrameState.Point head=me.body().get(0);
+                meals.add(new FrameState.Pellet(head.x(),head.y(),0,FrameState.Kind.BOOST));
+                meals.add(new FrameState.Pellet(head.x(),head.y(),0,FrameState.Kind.GHOST_POWER));
+            }
+            await(()->guestClient.frame().snakes().stream().anyMatch(x->x.id()==guestClient.id()&&x.boosting()&&x.isGhostAt(guestClient.frame().tick())),"actual food pickup auto-activates both effects through TCP");
+            check(guestClient.frame().snakes().stream().filter(x->x.id()==guestClient.id()).findFirst().orElseThrow().skills().stream().noneMatch(k->k==FrameState.Kind.BOOST||k==FrameState.Kind.GHOST_POWER),"auto food effects never enter skill inventory");
+            long effectTick=guestClient.frame().tick();
+            await(()->guestClient.frame().tick()>=effectTick+6,"controlled food snapshot reaches animated camera before capture");
+            capture(visitor,output.resolve("guest-food-effects.png"));
             check(ui(()->((ArenaModel)get(panel(visitor),"model")).listenerCount())==3,"real connected room has three subscriptions");
             ui(()->{button(panel(visitor),"離開房間").doClick();return null;});
             await(()->ui(()->get(host,"previous") instanceof FrameState f&&f.snakes().size()==1),"GUI leave reaches host before reconnect");
@@ -103,7 +113,7 @@ final class GuiLifecycleTests {
             ui(()->{window(host).dispatchEvent(new WindowEvent(window(host),WindowEvent.WINDOW_CLOSING));return null;});
             check(ui(()->!window(host).isDisplayable()&&((ArenaModel)get(panel(host),"model")).listenerCount()==0),"host window closes and unsubscribes");
             try(ServerSocket rebound=new ServerSocket()){rebound.setReuseAddress(true);rebound.bind(new InetSocketAddress(port));check(rebound.isBound(),"GUI close releases server listener");}
-            System.out.println("PASS P4 live Swing: two standard form actions, TCP hold/focus-release, actual close events and observer cleanup; screenshots="+output.toAbsolutePath());
+            System.out.println("PASS P4 live Swing: two standard form actions, automatic food buffs and no Space game binding, actual close events and observer cleanup; screenshots="+output.toAbsolutePath());
         } finally {cleanup(guest);cleanup(host);}
     }
 }

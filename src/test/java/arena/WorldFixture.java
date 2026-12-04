@@ -29,6 +29,12 @@ final class WorldFixture {
     }
     @SuppressWarnings("unchecked") List<FrameState.Pellet> food() {return (List<FrameState.Pellet>)get(world,"food");}
     void clearFood() {food().clear();}
+    void effect(int id,FrameState.Kind kind) {
+        String field=kind==FrameState.Kind.GHOST_POWER ? "ghostUntilTick" : "boostUntilTick";
+        set(player(id),field,world.snapshot().tick()+250);
+        if(kind==FrameState.Kind.BOOST)set(player(id),"boosting",true);
+    }
+
     void meal(int id,FrameState.Kind kind) {
         FrameState.Snake s=snake(id);FrameState.Point p=s.body().get(0);
         food().add(new FrameState.Pellet(p.x()+4.5*Math.cos(s.angle()),p.y()+4.5*Math.sin(s.angle()),0,kind));

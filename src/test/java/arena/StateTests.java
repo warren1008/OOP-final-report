@@ -6,10 +6,10 @@ final class StateTests {
     static void run() throws Exception {
         WorldFixture f=new WorldFixture();int id=f.player("state",1038,0,0,4);
         check(WorldFixture.get(f.player(id),"state") instanceof AliveState,"player holds concrete alive State");
-        f.skill(id,FrameState.Kind.BOMB);f.world.setBoost(id,true);f.bareStep();
+        f.skill(id,FrameState.Kind.BOMB);WorldFixture.set(f.player(id),"boostUntilTick",250L);f.bareStep();
         check(WorldFixture.get(f.player(id),"state") instanceof EliminatedState,"crash changes concrete State");
         FrameState.Snake dead=f.snake(id);
-        f.world.steer(id,1.23);f.world.setBoost(id,true);f.world.useSkill(id,0);f.bareStep();
+        f.world.steer(id,1.23);f.world.useSkill(id,0);f.bareStep();
         check(f.snake(id).body().equals(dead.body())&&f.snake(id).angle()==dead.angle(),"dead State blocks movement and steering");
         check(!f.snake(id).boosting()&&f.snake(id).skills().equals(dead.skills())&&f.world.snapshot().bombs().isEmpty(),"dead State blocks boost and skill activation");
         f.world.respawn(id);
@@ -23,17 +23,16 @@ final class StateTests {
         }
         // A substitute behavior object proves the Context dispatches actions through PlayerState.
         final class RecordingState implements PlayerState {
-            int advances,steers,boosts,skills,respawns;
+            int advances,steers,skills,respawns;
             public boolean isAlive(){return false;}
             public void advance(ArenaWorld.Player player){advances++;}
             public void steer(ArenaWorld.Player player,double angle){steers++;}
-            public void setBoost(ArenaWorld.Player player,boolean held){boosts++;}
             public void useSkill(ArenaWorld world,ArenaWorld.Player player,int slot){skills++;}
             public void respawn(ArenaWorld world,ArenaWorld.Player player){respawns++;}
         }
         RecordingState behavior=new RecordingState();WorldFixture.set(f.player(id),"state",behavior);
-        f.world.steer(id,0);f.world.setBoost(id,true);f.world.useSkill(id,0);f.world.respawn(id);f.bareStep();
-        check(behavior.advances==1&&behavior.steers==1&&behavior.boosts==1&&behavior.skills==1&&behavior.respawns==1,"Context delegates every action to installed State object");
+        f.world.steer(id,0);f.world.useSkill(id,0);f.world.respawn(id);f.bareStep();
+        check(behavior.advances==1&&behavior.steers==1&&behavior.skills==1&&behavior.respawns==1,"Context delegates every action to installed State object");
         System.out.println("PASS P3 State: concrete transitions, inactive behavior, delegation and three personal lifecycles (not shared matches)");
     }
 }

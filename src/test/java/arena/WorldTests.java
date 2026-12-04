@@ -44,30 +44,21 @@ final class WorldTests {
         for(FrameState.Kind k:FrameState.Kind.values())if(k!=FrameState.Kind.NORMAL) {
             final FrameState.Kind kind=k;check(f.world.snapshot().food().stream().filter(p->p.kind()==kind).count()>=10,"special food floor "+kind);
         }
-        f=new WorldFixture();a=f.player("boost",0,0,0,30);f.world.setBoost(a,true);
-        double before=f.snake(a).body().get(0).x();f.bareStep();near(f.snake(a).body().get(0).x()-before,7.65,"1.7 speed");
-        for(int i=1;i<25;i++)f.bareStep();check(f.snake(a).length()==29,"25 boost ticks consume one");
-        f.world.setBoost(a,false);before=f.snake(a).body().get(0).x();f.bareStep();near(f.snake(a).body().get(0).x()-before,4.5,"released boost normal speed");
-        check(!f.snake(a).boosting(),"release clears authoritative boost");
-        f=new WorldFixture();a=f.player("min",0,0,0,4);f.world.setBoost(a,true);f.bareStep();check(f.snake(a).length()==4&&!f.snake(a).boosting(),"minimum length cannot boost");
-        f=new WorldFixture();a=f.player("cumulative",0,0,0,20);f.world.setBoost(a,true);for(int i=0;i<12;i++)f.bareStep();
-        f.world.setBoost(a,false);for(int i=0;i<5;i++)f.bareStep();f.world.setBoost(a,true);for(int i=0;i<13;i++)f.bareStep();
-        check(f.snake(a).length()==19,"boost consumption accumulates across releases");
     }
     static void skills() throws Exception {
         WorldFixture f=new WorldFixture();int id=f.player("inventory",0,0,0,12);
-        f.skill(id,FrameState.Kind.BOMB,FrameState.Kind.GHOST_POWER,FrameState.Kind.THIEF);
-        f.meal(id,FrameState.Kind.BOMB);f.step();check(f.snake(id).skills().equals(List.of(FrameState.Kind.GHOST_POWER,FrameState.Kind.THIEF,FrameState.Kind.BOMB)),"full inventory drops oldest");
-        f.world.useSkill(id,1);check(f.snake(id).skills().equals(List.of(FrameState.Kind.GHOST_POWER,FrameState.Kind.BOMB)),"W consumes current slot and shifts");
+        f.skill(id,FrameState.Kind.BOMB,FrameState.Kind.THIEF,FrameState.Kind.BOMB);
+        f.meal(id,FrameState.Kind.THIEF);f.step();check(f.snake(id).skills().equals(List.of(FrameState.Kind.THIEF,FrameState.Kind.BOMB,FrameState.Kind.THIEF)),"full inventory drops oldest");
+        f.world.useSkill(id,1);check(f.snake(id).skills().equals(List.of(FrameState.Kind.THIEF,FrameState.Kind.THIEF)),"W consumes current slot and shifts");
         f.world.useSkill(id,2);check(f.snake(id).skills().size()==2,"empty E ignored");
-        f.world.useSkill(id,0);check(f.snake(id).ghostUntilTick()==f.world.snapshot().tick()+250,"ghost 250 ticks");
-        check(f.snake(id).isGhostAt(251)&&!f.snake(id).isGhostAt(252),"ghost boundary inclusive until expiry");
-        f=new WorldFixture();int a=f.player("ghost",-4.5,0,0,4),b=f.player("other",4.5,0,Math.PI,4);f.skill(a,FrameState.Kind.GHOST_POWER);f.world.useSkill(a,0);f.bareStep();
+        f.meal(id,FrameState.Kind.GHOST_POWER);f.step();check(f.snake(id).ghostUntilTick()==f.world.snapshot().tick()+250,"ghost food schedules 250 ticks");
+        check(f.snake(id).isGhostAt(f.snake(id).ghostUntilTick())&&!f.snake(id).isGhostAt(f.snake(id).ghostUntilTick()+1),"ghost boundary inclusive until expiry");
+        f=new WorldFixture();int a=f.player("ghost",-4.5,0,0,4),b=f.player("other",4.5,0,Math.PI,4);f.effect(a,FrameState.Kind.GHOST_POWER);f.bareStep();
         check(f.snake(a).alive()&&f.snake(b).alive(),"ghost grants mutual passage with other snake");
         WorldFixture.set(f.player(a),"ghostUntilTick",1L);
         f.bareStep();check(!f.snake(a).alive()&&!f.snake(b).alive(),"ghost expires before next contact check");
-        f=new WorldFixture();a=f.player("wall ghost",1038,0,0,4);f.skill(a,FrameState.Kind.GHOST_POWER);f.world.useSkill(a,0);f.bareStep();check(!f.snake(a).alive(),"ghost still hits wall");
-        f=new WorldFixture();a=f.player("ghost self",0,0,0,4);f.body(a,new FrameState.Point(0,0),new FrameState.Point(-9,0),new FrameState.Point(-18,0),new FrameState.Point(4.5,0));f.skill(a,FrameState.Kind.GHOST_POWER);f.world.useSkill(a,0);f.bareStep();check(!f.snake(a).alive(),"ghost still hits self");
+        f=new WorldFixture();a=f.player("wall ghost",1038,0,0,4);f.effect(a,FrameState.Kind.GHOST_POWER);f.bareStep();check(!f.snake(a).alive(),"ghost still hits wall");
+        f=new WorldFixture();a=f.player("ghost self",0,0,0,4);f.body(a,new FrameState.Point(0,0),new FrameState.Point(-9,0),new FrameState.Point(-18,0),new FrameState.Point(4.5,0));f.effect(a,FrameState.Kind.GHOST_POWER);f.bareStep();check(!f.snake(a).alive(),"ghost still hits self");
         f=new WorldFixture();a=f.player("thief",0,0,0,12);b=f.player("edge",180,0,0,6);int c=f.player("outside",181,30,0,20),d=f.player("short",0,150,0,5);
         f.skill(a,FrameState.Kind.THIEF);f.world.useSkill(a,0);
         check(f.snake(a).length()==15&&f.snake(b).length()==4&&f.snake(c).length()==20&&f.snake(d).length()==4,"thief inclusive distance, multiple targets and minimum");
@@ -82,7 +73,7 @@ final class WorldTests {
         f=new WorldFixture();a=f.player("owner",-600,0,0,4);int b=f.player("victim",0,0,0,4);f.bomb(a,0,0,1);f.bareStep();check(!f.snake(b).alive(),"all body hit dies");
         f=new WorldFixture();a=f.player("owner",-600,0,0,4);b=f.player("partial",0,0,0,30);f.bomb(a,0,0,1);f.bomb(a,0,0,1);f.bareStep();
         check(f.snake(b).alive()&&f.snake(b).length()==15,"overlapping blasts count each bead once");
-        f=new WorldFixture();a=f.player("owner",-600,0,0,4);b=f.player("ghost",0,0,0,4);f.skill(b,FrameState.Kind.GHOST_POWER);f.world.useSkill(b,0);f.bomb(a,0,0,1);f.bareStep();check(!f.snake(b).alive(),"ghost is not bomb immune");
+        f=new WorldFixture();a=f.player("owner",-600,0,0,4);b=f.player("ghost",0,0,0,4);f.effect(b,FrameState.Kind.GHOST_POWER);f.bomb(a,0,0,1);f.bareStep();check(!f.snake(b).alive(),"ghost is not bomb immune");
         f.world.remove(a);check(f.world.snapshot().bombs().isEmpty(),"disconnect clears owned bombs");
         for(double distance:new double[]{130,130.001}) {
             f=new WorldFixture();a=f.player("owner",-600,0,0,4);b=f.player("edge",distance-4.5,0,0,1);f.bomb(a,0,0,1);f.bareStep();
@@ -96,7 +87,7 @@ final class WorldTests {
         check(f.world.snapshot().bombs().size()==1,"baseline: an already placed bomb persists across own death/respawn");
     }
     static void lifecycle() throws Exception {
-        WorldFixture f=new WorldFixture();int id=f.player("life",1038,0,0,4);f.skill(id,FrameState.Kind.GHOST_POWER,FrameState.Kind.BOMB);f.world.useSkill(id,0);f.world.setBoost(id,true);f.bareStep();
+        WorldFixture f=new WorldFixture();int id=f.player("life",1038,0,0,4);f.skill(id,FrameState.Kind.BOMB);f.effect(id,FrameState.Kind.GHOST_POWER);f.effect(id,FrameState.Kind.BOOST);f.bareStep();
         check(!f.snake(id).alive()&&!f.snake(id).boosting()&&f.snake(id).ghostUntilTick()==0,"death clears active effects");
         long tick=f.world.snapshot().tick();f.world.respawn(id);
         check(f.snake(id).alive()&&f.snake(id).id()==id&&f.snake(id).length()==12&&f.snake(id).skills().isEmpty(),"respawn keeps id resets own length and inventory");

@@ -1,1 +1,0 @@
-git diff origin/main -- third-version; EXIT 0

@@ -87,11 +87,6 @@ final class ArenaWorld {
         if (player != null) player.respawn(this);
     }
 
-    synchronized void setBoost(int id, boolean held) {
-        Player player = players.get(id);
-        if (player != null) player.setBoost(held);
-    }
-
     synchronized void useSkill(int id, int slot) {
         Player player = players.get(id);
         if (player != null) player.useSkill(this, slot);
@@ -107,7 +102,6 @@ final class ArenaWorld {
                 if (bombs.size() >= MAX_BOMBS) return;
                 bombs.add(new FrameState.Bomb(id, head.x(), head.y(), tick + SKILL_DURATION));
             }
-            case GHOST_POWER -> player.ghostUntilTick = tick + SKILL_DURATION;
             case THIEF -> steal(player);
             default -> { return; }
         }
@@ -134,7 +128,7 @@ final class ArenaWorld {
     synchronized void step() {
         tick++;
         for (Player player : players.values()) {
-            player.advance();
+            player.advance(tick);
         }
 
         // Resolve every contact against the same positions, including simultaneous head-on hits.
@@ -183,7 +177,7 @@ final class ArenaWorld {
         for (Player player : players.values()) {
             snakes.add(new Snake(player.id, player.name, player.color, player.isAlive(),
                     player.angle, player.body.size(), player.body, player.skills,
-                    player.ghostUntilTick, player.boosting));
+                    player.ghostUntilTick, player.boostUntilTick, player.boosting));
         }
         return new FrameState(tick, RADIUS, snakes, food, bombs);
     }
@@ -239,7 +233,12 @@ final class ArenaWorld {
                     case DIET_FOOD -> {
                         if (closest.length > MIN_LENGTH) closest.setLength(Math.max(MIN_LENGTH, closest.length - 10));
                     }
-                    case BOMB, GHOST_POWER, THIEF -> {
+                    case GHOST_POWER -> closest.ghostUntilTick = tick + SKILL_DURATION;
+                    case BOOST -> {
+                        closest.boostUntilTick = tick + SKILL_DURATION;
+                        closest.boosting = true;
+                    }
+                    case BOMB, THIEF -> {
                         if (closest.skills.size() == FrameState.SKILL_SLOTS) closest.skills.remove(0);
                         closest.skills.add(pellet.kind());
                     }
@@ -345,9 +344,9 @@ final class ArenaWorld {
         double angle;
         double targetAngle;
         int length;
-        int boostTicks;
         long ghostUntilTick;
-        boolean boostHeld;
+        long boostUntilTick;
+        long stepTick;
         boolean boosting;
         private PlayerState state = EliminatedState.INSTANCE;
 
@@ -358,9 +357,8 @@ final class ArenaWorld {
         }
 
         boolean isAlive() { return state.isAlive(); }
-        void advance() { state.advance(this); }
+        void advance(long tick) { stepTick = tick; state.advance(this); }
         void steer(double angle) { state.steer(this, angle); }
-        void setBoost(boolean held) { state.setBoost(this, held); }
         void useSkill(ArenaWorld world, int slot) { state.useSkill(world, this, slot); }
         void respawn(ArenaWorld world) { state.respawn(world, this); }
         void eliminate() {
@@ -371,8 +369,7 @@ final class ArenaWorld {
         void reset(Spawn spawn) {
             state = AliveState.INSTANCE;
             length = INITIAL_LENGTH;
-            boostTicks = 0;
-            boostHeld = false;
+            boostUntilTick = 0;
             boosting = false;
             ghostUntilTick = 0;
             skills.clear();
@@ -391,7 +388,6 @@ final class ArenaWorld {
 
         void setLength(int requested) {
             length = Math.max(1, Math.min(MAX_LENGTH, requested));
-            if (length <= MIN_LENGTH) boosting = false;
             sampleBody();
         }
 
@@ -399,13 +395,8 @@ final class ArenaWorld {
             double delta = Math.atan2(Math.sin(targetAngle - angle), Math.cos(targetAngle - angle));
             angle += Math.max(-MAX_TURN, Math.min(MAX_TURN, delta));
             angle = Math.atan2(Math.sin(angle), Math.cos(angle));
-            boosting = boostHeld && length > MIN_LENGTH;
+            boosting = boostUntilTick > 0 && boostUntilTick >= stepTick;
             double speed = boosting ? STEP_DISTANCE * BOOST_MULTIPLIER : STEP_DISTANCE;
-            if (boosting && ++boostTicks == FrameState.TICKS_PER_SECOND) {
-                length--;
-                boostTicks = 0;
-                if (length == MIN_LENGTH) boosting = false;
-            }
             TrailSample previous = trail.getFirst();
             Point head = new Point(previous.point.x() + Math.cos(angle) * speed,
                     previous.point.y() + Math.sin(angle) * speed);

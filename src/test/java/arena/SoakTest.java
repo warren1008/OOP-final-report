@@ -34,7 +34,7 @@ public final class SoakTest {
                         if(!me.alive()){client.respawn();respawns[i]++;continue;}
                         FrameState.Point head=me.body().get(0);double radius=Math.hypot(head.x(),head.y());
                         double heading=Math.atan2(head.y(),head.x())+Math.PI/2+Math.max(-.5,Math.min(.5,(radius-350)/350));
-                        client.steer(heading);client.setBoost(elapsed%5000<800);
+                        client.steer(heading);
                         if(samples%100==0&&!me.skills().isEmpty())client.useSkill(0);
                     }
                     if(System.nanoTime()>=nextReport) {

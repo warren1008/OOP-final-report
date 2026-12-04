@@ -28,7 +28,7 @@ final class TeachingTests {
             check(text(measured,"phase").equals("連線已中斷")&&text(measured,"tick").equals("更新：—")&&text(measured,"age").equals("距通知：—"),"disconnect clears stale identity/tick/age");
             check(!((Timer)WorldFixture.get(measured,"clock")).isRunning(),"disconnect stops teaching refresh timer");
 
-            MatchPanel panel=new MatchPanel(v->{},v->{},v->{},()->{},()->{},()->{});
+            MatchPanel panel=new MatchPanel(v->{},v->{},()->{},()->{},()->{});
             ArenaModel model=(ArenaModel)WorldFixture.get(panel,"model");
             TeachingPanel actual=(TeachingPanel)WorldFixture.get(panel,"teaching");
             panel.open(false,5277); panel.update(frame(1,true,7),7);

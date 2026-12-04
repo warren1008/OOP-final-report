@@ -1,6 +1,0 @@
-COMMAND java -Dfile.encoding=UTF-8 -cp build/upstream-v3 arena.UpstreamV3Smoke
-START 2026-11-29T23:41:05.2449860+08:00
-Error: Could not find or load main class .encoding=UTF-8
-Caused by: java.lang.ClassNotFoundException: /encoding=UTF-8
-EXIT 1
-END 2026-11-29T23:41:05.3395527+08:00

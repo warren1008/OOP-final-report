@@ -1,0 +1,16 @@
+{
+  "compared_classes": [
+    "ArenaWorld",
+    "ArenaWire",
+    "ArenaServer",
+    "ArenaClient",
+    "FrameState",
+    "AliveState",
+    "EliminatedState",
+    "ArenaView",
+    "MatchPanel",
+    "SnakeArena"
+  ],
+  "mismatches": [],
+  "note": "FoodGuide text/layout changed after soak start; world, wire, controls and lifecycle classes identical."
+}

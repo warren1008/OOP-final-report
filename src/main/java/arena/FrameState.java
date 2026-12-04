@@ -10,7 +10,7 @@ public record FrameState(long tick, double radius, List<Snake> snakes, List<Pell
     public static final int TICKS_PER_SECOND = 25;
     public static final int SKILL_SLOTS = 3;
 
-    public enum Kind { NORMAL, MEGA_GROWTH, DIET_FOOD, BOMB, GHOST_POWER, THIEF }
+    public enum Kind { NORMAL, MEGA_GROWTH, DIET_FOOD, BOMB, GHOST_POWER, THIEF, BOOST }
 
     public FrameState {
         snakes = List.copyOf(snakes);
@@ -27,7 +27,7 @@ public record FrameState(long tick, double radius, List<Snake> snakes, List<Pell
     /** Body points run from head to tail and remain available after a crash. */
     public record Snake(int id, String name, int colorIndex, boolean alive,
                         double angle, int length, List<Point> body, List<Kind> skills,
-                        long ghostUntilTick, boolean boosting) {
+                        long ghostUntilTick, long boostUntilTick, boolean boosting) {
         public Snake {
             body = List.copyOf(body);
             skills = List.copyOf(skills);
@@ -35,7 +35,7 @@ public record FrameState(long tick, double radius, List<Snake> snakes, List<Pell
 
         public Snake(int id, String name, int colorIndex, boolean alive,
                      double angle, int length, List<Point> body) {
-            this(id, name, colorIndex, alive, angle, length, body, List.of(), 0, false);
+            this(id, name, colorIndex, alive, angle, length, body, List.of(), 0, 0, false);
         }
 
         public boolean isGhostAt(long tick) {

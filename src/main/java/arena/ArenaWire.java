@@ -9,10 +9,10 @@ import java.util.Arrays;
 
 final class ArenaWire {
     static final int MAGIC = 0x534E4B41;
-    static final int VERSION = 2;
+    static final int VERSION = 3;
     static final int JOINED = 1, ROOM_FULL = 2, BAD_NAME = 3, INCOMPATIBLE = 4;
     static final int STEER = 1, ACTION_BATCH = 2, HEARTBEAT = 3;
-    static final int RESPAWN = 0, BOOST_ON = 1, BOOST_OFF = 2, FIRST_SKILL = 3;
+    static final int RESPAWN = 0, FIRST_SKILL = 3;
     private static final int MAX_PENDING_ACTIONS = 128;
     private static final FrameState.Kind[] KINDS = FrameState.Kind.values();
     static final String NAME_HINT = "請輸入 1 到 20 個字的玩家名稱。";
@@ -58,7 +58,7 @@ final class ArenaWire {
         byte[] actions = new byte[size];
         in.readFully(actions);
         for (byte action : actions) {
-            if (action < RESPAWN || action >= FIRST_SKILL + FrameState.SKILL_SLOTS) {
+            if (action != RESPAWN && (action < FIRST_SKILL || action >= FIRST_SKILL + FrameState.SKILL_SLOTS)) {
                 throw new IOException("收到無效的玩家操作。");
             }
         }
@@ -98,6 +98,7 @@ final class ArenaWire {
                 out.writeByte(snake.skills().size());
                 for (var skill : snake.skills()) out.writeByte(skill.ordinal());
                 out.writeLong(snake.ghostUntilTick());
+                out.writeLong(snake.boostUntilTick());
                 out.writeBoolean(snake.boosting());
             }
             out.writeInt(frame.food().size());
@@ -150,14 +151,16 @@ final class ArenaWire {
             var skills = new ArrayList<FrameState.Kind>(slots);
             for (int i = 0; i < slots; i++) {
                 FrameState.Kind skill = kind(in);
-                if (skill != FrameState.Kind.BOMB && skill != FrameState.Kind.GHOST_POWER
-                        && skill != FrameState.Kind.THIEF) throw invalidFrame();
+                if (skill != FrameState.Kind.BOMB && skill != FrameState.Kind.THIEF) throw invalidFrame();
                 skills.add(skill);
             }
             long ghostUntilTick = in.readLong();
             if (ghostUntilTick < 0) throw invalidFrame();
+            long boostUntilTick = in.readLong();
+            boolean boosting = in.readBoolean();
+            if (boostUntilTick < 0 || boosting != (alive && boostUntilTick > 0 && boostUntilTick >= tick)) throw invalidFrame();
             snakes.add(new FrameState.Snake(id, name, color, alive, angle, length, body,
-                    skills, ghostUntilTick, in.readBoolean()));
+                    skills, ghostUntilTick, boostUntilTick, boosting));
         }
         int items = count(in, 20_000);
         var food = new ArrayList<FrameState.Pellet>(items);

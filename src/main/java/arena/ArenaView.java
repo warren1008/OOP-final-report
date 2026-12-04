@@ -21,7 +21,7 @@ final class ArenaView extends JPanel implements ArenaSnapshotListener {
     private static final Color GRID = new Color(223, 230, 216);
     private static final int[] KEYS = {
         KeyEvent.VK_LEFT, KeyEvent.VK_RIGHT, KeyEvent.VK_UP, KeyEvent.VK_DOWN,
-        KeyEvent.VK_Q, KeyEvent.VK_W, KeyEvent.VK_E, KeyEvent.VK_SPACE
+        KeyEvent.VK_Q, KeyEvent.VK_W, KeyEvent.VK_E
     };
     private static final double FOOD_RADIUS = 4.5;
     private static final Color DANGER = new Color(0xC44336);
@@ -30,7 +30,6 @@ final class ArenaView extends JPanel implements ArenaSnapshotListener {
     private static final Font NAME_FONT = Theme.font(12, true);
 
     private final DoubleConsumer steer;
-    private final java.util.function.Consumer<Boolean> boost;
     private final java.util.function.IntConsumer useSkill;
     private final Timer animation;
     private final Set<Integer> pressed = new HashSet<>();
@@ -53,10 +52,8 @@ final class ArenaView extends JPanel implements ArenaSnapshotListener {
     private int mouseX;
     private int mouseY;
 
-    public ArenaView(DoubleConsumer steer, java.util.function.Consumer<Boolean> boost,
-                     java.util.function.IntConsumer useSkill) {
+    public ArenaView(DoubleConsumer steer, java.util.function.IntConsumer useSkill) {
         this.steer = steer;
-        this.boost = boost;
         this.useSkill = useSkill;
         setOpaque(true);
         setBackground(FIELD);
@@ -144,7 +141,6 @@ final class ArenaView extends JPanel implements ArenaSnapshotListener {
 
     private void clearInput() {
         aiming = false;
-        if (pressed.contains(KeyEvent.VK_SPACE)) boost.accept(false);
         pressed.clear();
         lastHeading = Double.NaN;
     }
@@ -158,10 +154,6 @@ final class ArenaView extends JPanel implements ArenaSnapshotListener {
                 if (released) {
                     if (!pressed.remove(key)) return;
                 } else if (!pressed.add(key)) return;
-                if (key == KeyEvent.VK_SPACE) {
-                    boost.accept(!released);
-                    return;
-                }
                 if (key == KeyEvent.VK_Q || key == KeyEvent.VK_W || key == KeyEvent.VK_E) {
                     if (!released) useSkill.accept(key == KeyEvent.VK_Q ? 0 : key == KeyEvent.VK_W ? 1 : 2);
                     return;
@@ -368,6 +360,7 @@ final class ArenaView extends JPanel implements ArenaSnapshotListener {
             case BOMB -> DANGER;
             case GHOST_POWER -> new Color(0x7864B1);
             case THIEF -> new Color(0x247E70);
+            case BOOST -> new Color(0xB86B09);
         };
         disc(g, 0, 0, 10, color.darker());
         disc(g, 0, -0.45, 9.2, color);
@@ -375,6 +368,12 @@ final class ArenaView extends JPanel implements ArenaSnapshotListener {
         g.setStroke(new BasicStroke(2.4f, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
         switch (kind) {
             case NORMAL -> disc(g, -2.5, -3, 2.1, new Color(255, 255, 255, 165));
+            case BOOST -> {
+                Path2D bolt = new Path2D.Double();
+                bolt.moveTo(1,-7); bolt.lineTo(-5,1); bolt.lineTo(0,1);
+                bolt.lineTo(-1,7); bolt.lineTo(5,-1); bolt.lineTo(1,-1); bolt.closePath();
+                g.fill(bolt);
+            }
             case MEGA_GROWTH, DIET_FOOD -> {
                 g.drawLine(-4, 0, 4, 0);
                 if (kind == FrameState.Kind.MEGA_GROWTH) g.drawLine(0, -4, 0, 4);
@@ -550,7 +549,7 @@ final class ArenaView extends JPanel implements ArenaSnapshotListener {
         boolean ghost = snake.isGhostAt(current.tick());
         String name = PlayerMarker.name(snake);
         if (ghost) {
-            long seconds = 1 + (snake.ghostUntilTick() - current.tick()) / FrameState.TICKS_PER_SECOND;
+            long seconds = Math.max(1, (snake.ghostUntilTick() - current.tick() + 24) / FrameState.TICKS_PER_SECOND);
             name += " · 穿透 " + seconds + " 秒";
         }
         int w = fm.stringWidth(name) + 18;

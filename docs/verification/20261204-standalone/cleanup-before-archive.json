@@ -1,0 +1,25 @@
+{
+  "Checked": "2026-12-04T08:46:09.6298235+08:00",
+  "TestJvmCount": 0,
+  "NativePIDs": [
+    {
+      "PID": 37080,
+      "Running": false
+    },
+    {
+      "PID": 14212,
+      "Running": false
+    },
+    {
+      "PID": 35012,
+      "Running": false
+    }
+  ],
+  "Listener5277Count": 0,
+  "OtherJavaRetained": [
+    {
+      "ProcessId": 35780,
+      "ExecutablePath": "c:\\Users\\User\\.vscode\\extensions\\redhat.java-1.58.0-win32-x64\\jre\\25.0.4.1-win32-x86_64\\bin\\java.exe"
+    }
+  ]
+}

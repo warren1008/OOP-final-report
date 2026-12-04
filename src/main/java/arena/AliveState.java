@@ -8,7 +8,6 @@ final class AliveState implements PlayerState {
     @Override public void steer(ArenaWorld.Player player, double angle) {
         if (Double.isFinite(angle)) player.targetAngle = Math.atan2(Math.sin(angle), Math.cos(angle));
     }
-    @Override public void setBoost(ArenaWorld.Player player, boolean held) { player.boostHeld = held; }
     @Override public void useSkill(ArenaWorld world, ArenaWorld.Player player, int slot) {
         world.activateSkill(player, slot);
     }

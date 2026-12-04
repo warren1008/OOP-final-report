@@ -10,7 +10,7 @@ try {
     $snakeCommit=(git rev-parse HEAD).Trim()
     if($LASTEXITCODE -ne 0){throw 'Cannot identify source commit'}
     New-Item -ItemType Directory -Path $OutputDirectory -Force | Out-Null
-    $snakeZip=Join-Path ([IO.Path]::GetFullPath($OutputDirectory)) ('Arena-demo-candidate-'+$snakeCommit.Substring(0,7)+'.zip')
+    $snakeZip=Join-Path ([IO.Path]::GetFullPath($OutputDirectory)) ('Arena-WARREN1008-standalone-'+$snakeCommit.Substring(0,7)+'.zip')
     if(Test-Path -LiteralPath $snakeZip){throw "Package already exists: $snakeZip"}
     & git archive --format=zip --output=$snakeZip HEAD
     if($LASTEXITCODE -ne 0){throw 'Git archive failed'}

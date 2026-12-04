@@ -1,3 +1,0 @@
-CONNECTED playerId=2 players=2 alive=2 finished=false stateSequence=7
-CAPTURE docs/verification/20261120-P0/two-client-b.png
-END connected=true notice=WIN capturedTwoPlayers=true

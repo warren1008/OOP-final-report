@@ -1,0 +1,17 @@
+BUILD standalone Arena; JDK C:\Program Files\Java\jdk-25.0.2; --release 17; 20 production files
+CLASSPATH C:\Users\User\Desktop\貪吃蛇\output\standalone\Arena-WARREN1008-20261204\build\arena\runs\20261204-083132-525-4a17b6a3\classes
+START Standalone Arena wire V3 2026-12-04T08:31:38.525071100+08:00
+PASS P1 protocol: golden bytes, immutable snapshots, UTF, boundaries, malformed fields and action bounds
+PASS P1 TCP: version/magic/name rejection, 5+1 clients, EOF, fragmented and coalesced commands, cleanup
+Exception in thread "main" java.lang.AssertionError: ghost 250 ticks
+	at arena.TestSupport.check(TestSupport.java:8)
+	at arena.WorldTests.skills(WorldTests.java:54)
+	at arena.WorldTests.run(WorldTests.java:9)
+	at arena.ArenaTests.main(ArenaTests.java:8)
+Tests failed: 1
+At C:\Users\User\Desktop\貪吃蛇\output\standalone\Arena-WARREN1008-20261204\build.ps1:31 char:33
++         if($LASTEXITCODE -ne 0){throw "Tests failed: $LASTEXITCODE"}
++                                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : OperationStopped: (Tests failed: 1:String) [], RuntimeException
+    + FullyQualifiedErrorId : Tests failed: 1
+ 
