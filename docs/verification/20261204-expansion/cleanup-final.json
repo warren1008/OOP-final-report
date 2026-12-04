@@ -1,7 +1,8 @@
 {
-  "Time": "2026-12-04T09:28:20.6210708+08:00",
+  "Time": "2026-12-04T09:30:43.6759282+08:00",
   "ArenaProcesses": [],
   "DefaultPortListeners": [],
   "NativeProcessAlive": false,
-  "SoakProcessAlive": false
+  "SoakProcessAlive": false,
+  "CleanGuiTest": "PASS_470_AND_DYNAMIC_PORT_REBIND"
 }

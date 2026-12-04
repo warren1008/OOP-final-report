@@ -1,0 +1,19 @@
+BUILD standalone Arena; JDK C:\Program Files\Java\jdk-25.0.2; --release 17; 24 production files
+CLASSPATH C:\Users\User\Desktop\貪吃蛇\output\standalone\clean-expansion-4a88fe7\build\arena\runs\20261204-092902-170-e5eeb847\classes
+START Standalone Arena wire V4 2026-12-04T09:29:07.715830200+08:00
+PASS P1 protocol: golden bytes, immutable snapshots, UTF, boundaries, malformed fields and action bounds
+PASS P1 TCP: version/magic/name rejection, 5+1 clients, EOF, fragmented and coalesced commands, cleanup
+PASS P2 world: deterministic movement/contact, meals, boost, ghost/thief/bomb, inventory and lifecycle scenarios
+PASS automatic food: pickup, ten seconds, refresh/no stacking, no length cost, short snakes, expiry and lifecycle cleanup
+PASS P3 State: concrete transitions, inactive behavior, delegation and three personal lifecycles (not shared matches)
+PASS P4 Observer/EDT: actual board+rank, remove/reset/reconnect/close and Swing input bindings/focus cleanup; no physical key-hold claim
+PASS teaching: real optional Observer, snapshot-based State, monotonic notification age, hide/loss/rejoin/close cleanup and consistent identity
+PASS expansion: authoritative life/death, simultaneous causes, spectator fallback, sound deduplication and four real-world practice lessons
+TIMING server whole handshake 5001ms
+TIMING server whole command 12002ms
+TIMING client whole handshake 5004ms
+TIMING client whole frame 8008ms
+PASS P5 integration: malformed states, queue overflow, RST, slow reader, formal 5/8/12-second total deadlines
+PASS P4 live Swing: two standard form actions, automatic food buffs and no Space game binding, actual close events and observer cleanup; screenshots=C:\Users\User\Desktop\貪吃蛇\output\standalone\Arena-WARREN1008-20261204\docs\verification\20261204-expansion\clean-gui
+RESULT Arena: 470 checks passed; standalone current-source tests only.
+END 2026-12-04T09:29:51.448406400+08:00
