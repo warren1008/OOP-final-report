@@ -6,6 +6,8 @@
 
 ## 開始玩
 
+先看 [組員下載與操作指南](docs/組員下載與操作指南.md)，或直接 [下載這個分支的 ZIP](https://github.com/warren1008/OOP-final-report/archive/refs/heads/delivery/warren1008-standalone-20261204.zip)。不確定該選哪個分支，可看 [分支與版本入口](docs/分支與版本入口.md)。
+
 需要 JDK 17 以上；本機實測 JDK 25.0.2、以 `--release 17` 編譯。雙擊 `run-client.cmd` 開啟大廳，選建立或加入房間。大廳已內建房間服務，不必先開 Server。[完整操作指南](開始使用.txt)。
 
 ```powershell
@@ -47,6 +49,8 @@
 正式來源僅 `src/main/java/arena/`；測試僅 `src/test/java/arena/`。建置輸出使用獨立 generation，不混入舊類別。通訊已升為 **VERSION 4**，包含食物效果期限與生命紀錄，拒絕舊版本與已退休加速指令；不與舊 VERSION 2／3 混連。
 
 - [擴充功能與操作](docs/擴充功能.md)
+- [組員下載與操作指南](docs/組員下載與操作指南.md)
+- [分支與版本入口](docs/分支與版本入口.md)
 - [架構與模式](docs/架構與模式.md)
 - [通訊協定](docs/通訊協定.md)
 - [驗收紀錄](docs/驗收紀錄.md)
