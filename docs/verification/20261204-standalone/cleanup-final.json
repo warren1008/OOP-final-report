@@ -1,0 +1,13 @@
+{
+  "Checked": "2026-12-04T08:50:18.6556056+08:00",
+  "StandaloneTestJvmCount": 0,
+  "Listener5277Count": 0,
+  "OtherJavaRetained": [
+    {
+      "ProcessId": 35780,
+      "ExecutablePath": "c:\\Users\\User\\.vscode\\extensions\\redhat.java-1.58.0-win32-x64\\jre\\25.0.4.1-win32-x86_64\\bin\\java.exe"
+    }
+  ],
+  "CleanRegressionExit": 0,
+  "CleanGuiRebind": "passed"
+}

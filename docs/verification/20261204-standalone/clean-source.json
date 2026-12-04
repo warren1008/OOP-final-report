@@ -1,0 +1,11 @@
+{
+  "candidate_commit": "7bca7d3",
+  "archive_sha256": "7EBC702D02BFC700F03A5BC5DBBA6F50A2375E9395515648B3E4D8D017ABD52B",
+  "clean_directory": "C:\\Users\\User\\Desktop\\貪吃蛇\\output\\standalone\\clean-check-7bca7d3",
+  "production_sources_checked": 20,
+  "source_mismatches": [],
+  "forbidden_entries": [],
+  "java_outside_src": [],
+  "git_directory_present": false,
+  "old_build_present": false
+}

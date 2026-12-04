@@ -30,4 +30,8 @@ native-lobby.png 是原生大廳；native-guide-before.png／native-guide-shorte
 
 ## 仍待完成
 
-十分鐘本機結果為 PASS_LOCAL_TCP_ONLY：600030 ms、五 Client、14725 次 pulse、四次重生請求；詳 soak/summary.txt 與 samples.csv。cleanup-before-archive.json 確認本輪 JVM 為零，其他編輯器 Java 保留。乾淨匯出結果待補。實體雙機／拔線、JDK 17 runtime、人工理解及課程簽核待外部。遠端只推新交付分支，不更新 main／dev。
+十分鐘本機結果為 PASS_LOCAL_TCP_ONLY：600030 ms、五 Client、14725 次 pulse、四次重生請求；詳 soak/summary.txt 與 samples.csv。cleanup-before-archive.json 確認本輪 JVM 為零，其他編輯器 Java 保留。從 7bca7d3 匯出無 .git／舊 build 的乾淨副本，20 份來源一致，重新編譯完整 423 checks 通過。clean-source.json、clean-tests.txt、clean-gui/ 與 cleanup-final.json 保存結果；最終提交只新增文件／證據，程式與受測副本一致。實體雙機／拔線、JDK 17 runtime、人工理解及課程簽核待外部。遠端只推新交付分支，不更新 main／dev。
+
+## 完整性
+
+source-text-sha256.json 對正式 Java 只將 CRLF 正規化為 LF 後取雜湊，避免 Git 換行設定造成誤判。evidence-sha256.json 保存本目錄各檔原始位元組（不含自身），.gitattributes 保留原始日誌／截圖，原始輸出空白不清洗。所有失敗／修正前畫面保留，未用成功結果覆寫。GitHub 只新增本交付分支；推送後 ref 與交付 ZIP 核對另保存於 build/delivery（不納入原始碼）。
