@@ -9,8 +9,8 @@
 ## 回歸命令
 
 ```powershell
-powershell.exe -NoProfile -ExecutionPolicy Bypass -File .uild.ps1 -Test -Gui -GuiEvidence .\docserification61204-standalone\gui-final
-powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\scripts\soak.ps1 -Seconds 600 -Evidence .\docserification61204-standalone\soak
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File ./build.ps1 -Test -Gui -GuiEvidence ./docs/verification/20261204-standalone/gui-final
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File ./scripts/soak.ps1 -Seconds 600 -Evidence ./docs/verification/20261204-standalone/soak
 ```
 
 | 輪次 | 結果 |

@@ -9,11 +9,10 @@
 需要 JDK 17 以上；本機實測 JDK 25.0.2、以 `--release 17` 編譯。雙擊 `run-client.cmd` 開啟大廳，選建立或加入房間。大廳已內建房間服務，不必先開 Server。[完整操作指南](開始使用.txt)。
 
 ```powershell
-.uild.cmd
-.
-un-client.cmd
-.	est.cmd
-.	est.cmd -Gui
+./build.cmd
+./run-client.cmd
+./test.cmd
+./test.cmd -Gui
 ```
 
 同機雙視窗：房主建立 5277，第二個大廳加入 `127.0.0.1:5277`。不同電腦填房主區網 IP，兩端必須使用同一交付版。需要獨立 Server 才執行 `run-server.cmd -Port 5278`。
