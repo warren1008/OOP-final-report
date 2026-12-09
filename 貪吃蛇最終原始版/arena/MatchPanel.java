@@ -115,6 +115,10 @@ final class MatchPanel extends JPanel implements ArenaSnapshotListener, AutoClos
         roomLabel.setText((hosting ? "房主" : "已加入房間")+" · "+port);
     }
     boolean isTeachingVisible() { return teaching.isVisible(); }
+    void openInternet(boolean owner, String code) {
+        open(false, 0);
+        roomLabel.setText((owner ? "你開的房間" : "已加入房間") + " · 房號 " + code);
+    }
     void setTeachingVisible(boolean visible) {
         boolean old=teaching.isVisible();
         teaching.setVisible(visible);

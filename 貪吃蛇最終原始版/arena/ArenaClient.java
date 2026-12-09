@@ -15,7 +15,7 @@ import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicReference;
 import javax.swing.*;
 
-public final class ArenaClient implements AutoCloseable {
+public final class ArenaClient implements ArenaConnection {
     public static void main(String[] args) {
         openLobby();
     }
@@ -108,6 +108,17 @@ public final class ArenaClient implements AutoCloseable {
 
     private void enqueue(int action) {
         if (!closed && !actions.add(action)) terminate("剛剛的操作來不及送出，請回大廳重新加入。");
+    }
+
+    /** Room-service bridge: validate first, then enqueue the complete ordered batch. */
+    void relayInput(Double heading, byte[] batch) throws IOException {
+        if (closed) throw new IOException("遊戲連線已結束。");
+        if (heading != null && !Double.isFinite(heading)) throw new IOException("方向資料不正確。");
+        if (batch.length > 0 && !actions.addBatch(batch)) {
+            terminate("操作太多，請回大廳重新加入。");
+            throw new IOException("操作太多，請回大廳重新加入。");
+        }
+        if (heading != null) angle.set(heading);
     }
 
     private void send(DataOutputStream out) {

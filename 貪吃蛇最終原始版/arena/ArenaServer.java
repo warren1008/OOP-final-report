@@ -6,6 +6,7 @@ import java.io.DataInputStream;
 import java.io.DataOutputStream;
 import java.io.IOException;
 import java.net.InetSocketAddress;
+import java.net.InetAddress;
 import java.net.ServerSocket;
 import java.net.Socket;
 import java.util.List;
@@ -32,10 +33,14 @@ public final class ArenaServer implements AutoCloseable {
     private volatile boolean closed;
 
     public ArenaServer(int port) throws IOException {
+        this(null, port);
+    }
+
+    ArenaServer(InetAddress address, int port) throws IOException {
         if (port < 0 || port > 65535) throw new IOException("連接埠必須介於 0 到 65535。");
         listener = new ServerSocket();
         try {
-            listener.bind(new InetSocketAddress(port));
+            listener.bind(new InetSocketAddress(address, port));
         } catch (IOException ex) {
             listener.close();
             throw new IOException("房間沒開成，這個連線埠可能正在使用。試試換一個號碼。", ex);

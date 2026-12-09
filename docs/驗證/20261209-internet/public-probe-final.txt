@@ -1,0 +1,6 @@
+PASS public HTTPS: two real clients join through the public HTTPS hostname
+PASS public HTTPS: remote Space press is acknowledged in authoritative snapshot
+PASS public HTTPS: remote Space release is acknowledged
+PASS public HTTPS: repeated steering, respawn and advancing frames during nine-second exercise
+PASS public HTTPS: owner close disconnects public guest
+RESULT public HTTPS completed in 12942 ms; this is not a physical two-network group test.

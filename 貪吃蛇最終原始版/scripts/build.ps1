@@ -29,6 +29,8 @@ try {
         }
         & $snakeJdk.Java '-Dfile.encoding=UTF-8' '-Dstdout.encoding=UTF-8' '-Dstderr.encoding=UTF-8' -cp ($snakeBuild+[IO.Path]::PathSeparator+$snakeTestBuild) arena.ArenaTests @snakeArgs
         if($LASTEXITCODE -ne 0){throw "Tests failed: $LASTEXITCODE"}
+        & $snakeJdk.Java '-Dfile.encoding=UTF-8' '-Dstdout.encoding=UTF-8' '-Dstderr.encoding=UTF-8' -cp ($snakeBuild+[IO.Path]::PathSeparator+$snakeTestBuild) arena.InternetTests @snakeArgs
+        if($LASTEXITCODE -ne 0){throw "Internet room tests failed: $LASTEXITCODE"}
     }
 } finally {Pop-Location}
 if($PassThru){[pscustomobject]@{Classes=$snakeBuild;TestClasses=$snakeTestBuild;Java=$snakeJdk.Java}}

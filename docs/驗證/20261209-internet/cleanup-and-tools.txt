@@ -1,0 +1,11 @@
+2026-12-09 Asia/Taipei. Owned test processes only.
+PASS owned service/tunnel PID 14640 exited
+PASS owned service/tunnel PID 6468 exited
+PASS released service port 55520 can rebind
+PASS owned service/tunnel PID 1188 exited
+PASS owned service/tunnel PID 14556 exited
+PASS released service port 50626 can rebind
+PASS native GUI PID 20776 exited normally
+PASS native GUI PID 4140 exited normally
+PASS all PowerShell scripts parse
+PASS Windows Job disposal terminates owned child

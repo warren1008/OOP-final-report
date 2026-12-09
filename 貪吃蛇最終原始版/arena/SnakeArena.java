@@ -22,7 +22,7 @@ final class SnakeArena {
     private final Theme.Button teachingToggle = new Theme.Button("遊戲狀態",false);
     private final GameAudio audio=new GameAudio();
     private final Theme.Button soundToggle=new Theme.Button("音效：關",false),practiceButton=new Theme.Button("練習場",false);
-    private final LobbyPanel lobby = new LobbyPanel(this::connect);
+    private final LobbyPanel lobby = new LobbyPanel(this::connect, this::internetDialog);
     private final MatchPanel match = new MatchPanel(this::steer, this::setBoost,this::useSkill,
             this::respawn, this::roomDialog, this::leave,audio);
     private final PracticePanel practice=new PracticePanel(audio,this::leavePractice);
@@ -45,6 +45,7 @@ final class SnakeArena {
         window.setSize(Math.min(screen.width,1140),Math.min(screen.height,720));
         window.setLocationRelativeTo(null); window.setVisible(true);
         refresh.setCoalesce(true);
+        if(Boolean.getBoolean("arena.internet.open")) SwingUtilities.invokeLater(this::internetDialog);
     }
     private JPanel header() {
         JPanel bar=new JPanel(new BorderLayout());
@@ -85,11 +86,37 @@ final class SnakeArena {
         JLabel dot=new JLabel("●"); dot.setFont(Theme.latin(12,true)); dot.setForeground(Theme.GOLD);
         pill.add(dot); pill.add(status); end.add(pill); bar.add(end,BorderLayout.EAST); return bar;
     }
-    private record Room(ArenaServer server,ArenaClient client,String address,int port,List<String> localAddresses) implements AutoCloseable {
+    private record Room(ArenaServer server,ArenaConnection client,String address,int port,List<String> localAddresses) implements AutoCloseable {
         @Override public void close() {
             client.close();
             if(server!=null) server.close();
         }
+    }
+    private void internetDialog() {
+        if(room!=null)return;
+        InternetRoomDialog dialog = new InternetRoomDialog(window, this::connectInternet);
+        dialog.setVisible(true);
+    }
+    private void connectInternet(InternetRoomDialog dialog,boolean create,String address,String name,String code,char[] key) {
+        practiceButton.setEnabled(false);
+        new SwingWorker<InternetClient,Void>() {
+            @Override protected InternetClient doInBackground() throws IOException {
+                return InternetClient.connect(address,name,create,code,key);
+            }
+            @Override protected void done() {
+                dialog.busy(false);
+                try {
+                    InternetClient client=get();
+                    if(!window.isDisplayable() || !dialog.isDisplayable()) {client.close();return;}
+                    room=new Room(null,client,client.endpoint().toString(),0,List.of());previous=null;
+                    match.openInternet(client.owner(),client.roomCode());teachingToggle.setEnabled(true);
+                    status.setText("跨網路對戰");screens.show(pages,"match");dialog.dispose();match.focusField();refresh.start();
+                } catch(ExecutionException ex) {
+                    Throwable cause=ex.getCause();dialog.error(cause instanceof IOException?cause.getMessage():"這次沒有連上，請確認服務網址後再試。");
+                } catch(InterruptedException ex) {Thread.currentThread().interrupt();dialog.error("這次連線已取消。");}
+                finally {java.util.Arrays.fill(key,'\0');if(room==null)practiceButton.setEnabled(true);}
+            }
+        }.execute();
     }
     private void connect(boolean hosting,String name,String address,int port) {
         practiceButton.setEnabled(false);audio.cue(GameAudio.Cue.CLICK);
@@ -164,7 +191,8 @@ final class SnakeArena {
         }
     }
     private boolean confirmExit() {
-        if(room==null || room.server()==null || previous==null || previous.snakes().size()<2) return true;
+        boolean owner=room!=null && (room.server()!=null || (room.client() instanceof InternetClient online && online.owner()));
+        if(!owner || previous==null || previous.snakes().size()<2) return true;
         return JOptionPane.showOptionDialog(window,"你是房主，離開後大家都會斷線。要關房嗎？","關閉房間",
                 JOptionPane.YES_NO_OPTION,JOptionPane.QUESTION_MESSAGE,null,
                 new Object[]{"關閉房間","繼續玩"},"繼續玩")==0;
@@ -179,6 +207,14 @@ final class SnakeArena {
     private void refreshAudioButton(){soundToggle.setText(audio.muted()?"音效：關":audio.unavailable()?"音效開不了":"音效：開");}
     private void roomDialog() {
         if(room==null) return;
+        if(room.client() instanceof InternetClient online) {
+            String info="服務網址 "+online.endpoint()+"\n房號 "+online.roomCode();
+            int action=JOptionPane.showOptionDialog(window,info+"\n朋友要用同一個跨網路版本，點大廳的房號連線。","把房號傳給朋友",
+                    JOptionPane.DEFAULT_OPTION,JOptionPane.PLAIN_MESSAGE,null,new Object[]{"複製網址與房號","關閉"},"關閉");
+            if(action==0)try {Toolkit.getDefaultToolkit().getSystemClipboard().setContents(new StringSelection(info),null);}
+            catch(IllegalStateException ex) {JOptionPane.showMessageDialog(window,info);}
+            return;
+        }
         boolean hosting=room.server()!=null;
         JPanel details=Theme.clear(new GridBagLayout());
         GridBagConstraints c=new GridBagConstraints();

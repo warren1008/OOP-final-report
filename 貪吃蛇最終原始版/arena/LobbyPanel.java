@@ -25,6 +25,9 @@ final class LobbyPanel extends JPanel {
     private boolean hosting = true;
 
     LobbyPanel(Start start) {
+        this(start, () -> {});
+    }
+    LobbyPanel(Start start, Runnable internet) {
         super(new BorderLayout(0,16));
         this.start=start;
         setBackground(Theme.CANVAS);
@@ -55,6 +58,10 @@ final class LobbyPanel extends JPanel {
         full.weightx=1; full.fill=GridBagConstraints.HORIZONTAL; full.insets=new Insets(14,21,5,21);
         card.add(form,full); main.add(card,BorderLayout.EAST);
         add(main,BorderLayout.CENTER); add(instructions,BorderLayout.SOUTH);
+        Theme.Card online = new Theme.Card(new FlowLayout(FlowLayout.RIGHT, 12, 6), Theme.PAPER, Theme.LINE, 14);
+        online.add(Theme.label("朋友不在同一個 Wi-Fi？", 13, true, Theme.INK));
+        Theme.Button remote = new Theme.Button("用房號跨網路連線", false);
+        remote.addActionListener(e -> internet.run()); online.add(remote); add(online, BorderLayout.NORTH);
         configureEndpoint();
         hostMode.addActionListener(e->changeMode(true)); joinMode.addActionListener(e->changeMode(false));
         ActionListener submit=e->submit();

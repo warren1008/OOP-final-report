@@ -1,0 +1,14 @@
+BUILD standalone Arena; JDK C:\Program Files\Java\jdk-25.0.2; --release 17; 29 production files
+CLASSPATH C:\Users\User\Desktop\貪吃蛇\output\internet\Arena-Internet-20261209\貪吃蛇最終原始版\build\arena\runs\20261209-153551-720-d29a7304\classes
+C:\Users\User\Desktop\�g�Y�D\output\internet\Arena-Internet-20261209\�g�Y�D�̲׭�l��\src\test\java\arena\InternetTests.java:39: error: unreported exception Exception; must be caught or declared to be thrown
+        WorldFixture.place(world, id, 0, 0, 0, 20);
+                          ^
+Note: C:\Users\User\Desktop\�g�Y�D\output\internet\Arena-Internet-20261209\�g�Y�D�̲׭�l��\src\test\java\arena\InternetTests.java uses unchecked or unsafe operations.
+Note: Recompile with -Xlint:unchecked for details.
+1 error
+Test compilation failed: 1
+At C:\Users\User\Desktop\貪吃蛇\output\internet\Arena-Internet-20261209\貪吃蛇最終原始版\scripts\build.ps1:24 char:33
++ ... ($LASTEXITCODE -ne 0){throw "Test compilation failed: $LASTEXITCODE"}
++                           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : OperationStopped: (Test compilation failed: 1:String) [], RuntimeException
+    + FullyQualifiedErrorId : Test compilation failed: 1
