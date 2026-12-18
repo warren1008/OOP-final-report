@@ -1,8 +1,8 @@
-2026/12/18 自動測試輸出摘錄（環境路徑省略）
-編譯環境：JDK 21；--release 17；24 份 Java 原始碼。
-測試：ArenaTests 非 GUI 檢查。
+2026/12/18 專案內建測試指令執行紀錄（環境路徑省略）
+指令：build.cmd -Test
+編譯環境：JDK 21；--release 17；24 份遊戲 Java 原始碼、15 份測試 Java 原始碼。
 
-START Standalone Arena wire V5 2026-12-18T16:22:21.005521200+08:00
+START Standalone Arena wire V5 2026-12-18T17:01:52.314975300+08:00
 PASS P1 protocol: golden bytes, immutable snapshots, UTF, boundaries, malformed fields and action bounds
 PASS P1 TCP: version/magic/name rejection, 5+1 clients, EOF, fragmented and coalesced commands, cleanup
 PASS P2 world: deterministic movement/contact, meals, boost, ghost/thief/bomb, inventory and lifecycle scenarios
@@ -12,10 +12,10 @@ PASS P3 State: concrete transitions, inactive behavior, delegation and three per
 PASS P4 Observer/EDT: actual board+rank, remove/reset/reconnect/close and Swing input bindings/focus cleanup; no physical key-hold claim
 PASS teaching: real optional Observer, snapshot-based State, monotonic notification age, hide/loss/rejoin/close cleanup and consistent identity
 PASS expansion: authoritative life/death, simultaneous causes, spectator fallback, sound deduplication and four real-world practice lessons
-TIMING server whole handshake 5015ms
-TIMING server whole command 12007ms
-TIMING client whole handshake 5009ms
-TIMING client whole frame 8031ms
+TIMING server whole handshake 5003ms
+TIMING server whole command 12004ms
+TIMING client whole handshake 5015ms
+TIMING client whole frame 8017ms
 PASS P5 integration: malformed states, queue overflow, RST, slow reader, formal 5/8/12-second total deadlines
 RESULT Arena: 485 checks passed; standalone current-source tests only.
-END 2026-12-18T16:22:58.109525200+08:00
+END 2026-12-18T17:02:28.779465900+08:00
